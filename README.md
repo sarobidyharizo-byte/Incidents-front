@@ -14,10 +14,13 @@
 ## installation
 
 ```
-git clone 
-cd existing_repo
+cree un repository vide de votre projet dans git
+git clone git@192.168.7.71:manohisoa_r/modele-front-lucy.git
+renommer le dossier modele-front-lucy à votre nom de projet (exemple: projet1)
+cd projet1
+npm install
 git remote rename origin old-origin
-git remote add origin git@192.168.7.71:manohisoa_r/tresorerie-front.git
+git remote add origin git@192.168.7.71:votre_nom/projet1.git
 git push -u origin --all
 git push -u origin --tags
 ```
