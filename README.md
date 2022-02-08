@@ -10,3 +10,6 @@
 - vour pouver ajouter les menus du sidebar dans le tableau `ROUTES` dans `/modules/general/components/sidebar/sidebar.components.ts`
 - Pour test en local, ne pas activer l'interceptor et l'app AppGuard
 
+### <i class="fas fa-puzzle-piece" aria-hidden="true"></i> Puzzle Icon
+{: #puzzle}
+
