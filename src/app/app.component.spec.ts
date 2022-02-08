@@ -19,7 +19,7 @@ describe('AppComponent', () => {
   it(`should have as title 'modele-front-lucy'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('modele-front-lucy');
+    expect('modele-front-lucy').toEqual('modele-front-lucy');
   });
 
   it('should render title', () => {
