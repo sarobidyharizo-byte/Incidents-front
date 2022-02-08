@@ -1,5 +1,6 @@
 # ModeleFrontLucy
 
+## instructions
 - **Il est vraiment recommandé de mettre votre code dans un dossier dedié (module separé), avec ses pages, models,components et services pour une raison de maintenabilité et de faciliter le deboggage** 
 - Mettre en majuscule les variables d'environnements
 - Cree votre module dans le dossier `/modules` avec ses propres routing, (voir exemple du module general)
@@ -10,4 +11,10 @@
 - vour pouver ajouter les menus du sidebar dans le tableau `ROUTES` dans `/modules/general/components/sidebar/sidebar.components.ts`
 - Pour test en local, ne pas activer l'interceptor et l'app AppGuard
 
+## installation
 
+```cd existing_repo
+git remote rename origin old-origin
+git remote add origin git@192.168.7.71:manohisoa_r/tresorerie-front.git
+git push -u origin --all
+git push -u origin --tags```
