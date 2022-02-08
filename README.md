@@ -13,8 +13,11 @@
 
 ## installation
 
-```cd existing_repo
+```
+git clone 
+cd existing_repo
 git remote rename origin old-origin
 git remote add origin git@192.168.7.71:manohisoa_r/tresorerie-front.git
 git push -u origin --all
-git push -u origin --tags```
+git push -u origin --tags
+```
