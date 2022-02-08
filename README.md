@@ -1,6 +1,7 @@
 # ModeleFrontLucy
 
 - <span style="color:red">**`Il est vraiment recommandé de mettre votre code dans un dossier dedié (module separé), avec ses pages, models,components et services pour une raison de maintenabilité et de faciliter le deboggage`**</span>.
+{: .gitlab-orange}
 - Mettre en majuscule les variables d'environnements
 - Cree votre module dans le dossier `/modules` avec ses propres routing, (voir exemple du module general)
 - ajouter le route menant vers votre module dans `app-routing.module.ts`
