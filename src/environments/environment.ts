@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  PRINCIPAL: 'http://localhost:8080',
+  PRINCIPAL: 'http://192.168.7.85:8080',
 };
 
 /*
