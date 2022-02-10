@@ -72,6 +72,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.account.getAgentActif(userInput).subscribe((res: any) => {
       console.log(' this.dataTobackInfoAgent.matricule', res);
       this.user = res[0] as User;
+      this.account.setUser(this.user);
     });
   }
 
