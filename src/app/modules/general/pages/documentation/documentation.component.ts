@@ -15,8 +15,7 @@ export class DocumentationComponent implements OnInit {
       timeOut: 8000,
       closeButton: true,
       enableHtml: true,
-      toastClass: 'alert alert-info alert-with-icon',
-      positionClass: 'toast-' + 'bottom' + '-' + 'right',
+      toastClass: 'alert',
     });
   }
   success() {
@@ -24,17 +23,23 @@ export class DocumentationComponent implements OnInit {
       timeOut: 8000,
       closeButton: true,
       enableHtml: true,
-      toastClass: 'alert alert-success alert-with-icon',
-      positionClass: 'toast-' + 'bottom' + '-' + 'right',
+      toastClass: 'alert',
     });
   }
-  fermer() {
-    this.toastr.warning('Message / notification WARNING/ERROR', '', {
+  warning() {
+    this.toastr.warning('Message / notification WARNING', '', {
       timeOut: 8000,
       closeButton: true,
       enableHtml: true,
-      toastClass: 'alert alert-warning alert-with-icon',
-      positionClass: 'toast-' + 'bottom' + '-' + 'right',
+      toastClass: 'alert',
+    });
+  }
+  error() {
+    this.toastr.error('Message / notification ERROR', '', {
+      timeOut: 8000,
+      closeButton: true,
+      enableHtml: true,
+      toastClass: 'alert',
     });
   }
 }
