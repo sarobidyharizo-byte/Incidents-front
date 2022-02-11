@@ -188,7 +188,7 @@
               </button>
             </div>
             <div class="col-md-2">
-              <button type="button" rel="tooltip" class="btn btn-cnaps-quit">
+              <button type="button" rel="tooltip" class="btn btn-cnaps-error">
                 <i class="fa fa-save pr-2"></i>Fermer
               </button>
             </div>
@@ -614,10 +614,20 @@
               <button
                 type="button"
                 rel="tooltip"
-                class="btn btn-cnaps-quit"
-                (click)="fermer()"
+                class="btn btn-cnaps-warning"
+                (click)="warning()"
               >
-                Warning/Error
+                Warning
+              </button>
+            </div>
+            <div class="col-md-2">
+              <button
+                type="button"
+                rel="tooltip"
+                class="btn btn-cnaps-error"
+                (click)="error()"
+              >
+                Error
               </button>
             </div>
           </div>
