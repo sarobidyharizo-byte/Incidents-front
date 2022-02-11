@@ -42,7 +42,12 @@ export class AppGuard implements CanActivate {
             this.account.getAgentActif(userInput).subscribe((res: any) => {
               this.account.setFirstLogin(false);
               this.account.setUser(res[0]);
-              this.router.navigate([route.url[0].path]);
+              let routeTogo = '';
+              for (let i = 0; i < route.url.length; i++) {
+                if (i == 0) routeTogo += route.url[i].path;
+                else routeTogo += '/' + route.url[i].path;
+              }
+              this.router.navigate([routeTogo]);
               return true;
             });
           },
