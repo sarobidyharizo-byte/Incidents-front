@@ -11,35 +11,15 @@ export class DocumentationComponent implements OnInit {
 
   ngOnInit(): void {}
   info() {
-    this.toastr.info('Message / notification INFO', '', {
-      timeOut: 8000,
-      closeButton: true,
-      enableHtml: true,
-      toastClass: 'alert',
-    });
+    this.toastr.info('Message / notification INFO', '');
   }
   success() {
-    this.toastr.success('Message / notification SUCCESS', '', {
-      timeOut: 8000,
-      closeButton: true,
-      enableHtml: true,
-      toastClass: 'alert',
-    });
+    this.toastr.success('Message / notification SUCCESS', '');
   }
   warning() {
-    this.toastr.warning('Message / notification WARNING', '', {
-      timeOut: 8000,
-      closeButton: true,
-      enableHtml: true,
-      toastClass: 'alert',
-    });
+    this.toastr.warning('Message / notification WARNING', '');
   }
   error() {
-    this.toastr.error('Message / notification ERROR', '', {
-      timeOut: 8000,
-      closeButton: true,
-      enableHtml: true,
-      toastClass: 'alert',
-    });
+    this.toastr.error('Message / notification ERROR', '');
   }
 }
