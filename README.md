@@ -9,7 +9,7 @@
 - decommenter  le ligne `{provide: HTTP_INTERCEPTORS,useClass: ApiInterceptor,multi: true}` dans `app.module.ts` pour utiliser l'interceptor(envoi de token dans le back-end pour voir si c'est expiré,...)
 - vour pouver trouver les models de formulaires,inputs,boutons,... et une modele de page vide dans `/modules/general/pages`
 - vour pouver ajouter les menus du sidebar dans le tableau `ROUTES` dans `/modules/general/components/sidebar/sidebar.components.ts`
-- Pour test en local, ne pas activer l'interceptor et l'app AppGuard
+- <span style="color: red">Pour</span> test en local, ne pas activer l'interceptor et l'app AppGuard
 
 ## installation
 
