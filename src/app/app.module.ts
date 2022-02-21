@@ -19,13 +19,13 @@ import { NgxSpinnerModule } from 'ngx-spinner';
     HttpClientModule,
     GeneralModule,
     NgxSpinnerModule,
-    ToastrModule.forRoot(ToastrModule.forRoot({
+    ToastrModule.forRoot({
       timeOut: 7000,
       closeButton: true,
       enableHtml: true,
       toastClass: 'alert',
       positionClass: 'toast-bottom-right',
-    })),
+    }),
   ],
   providers: [
     // {
