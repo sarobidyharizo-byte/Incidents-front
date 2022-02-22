@@ -17,9 +17,9 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isLoginSubscription = this.account.firstLogin.subscribe((res) => {
       if (res) {
-        this.spinner.show();
+        this.spinner.show('principalSpinner');
       } else {
-        this.spinner.hide();
+        this.spinner.hide('principalSpinner');
       }
     });
   }
