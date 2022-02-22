@@ -34,4 +34,6 @@ body {
 .mat-option:focus:not(.mat-option-disabled) {
   background: #dddddd;
 }
-
+.mat-option.mat-active {
+  background: #969696;
+}
