@@ -74,7 +74,9 @@ export class AccountService {
   }
 
   getAgentActif(input: User) {
-    return this.http.post(`${environment.PRINCIPAL}/api/getagentActifs`, input);
+    return this.http.get(`${environment.PRINCIPAL}/api/getagentActifs`, {
+      params: { agentMatricule: input.matricule },
+    });
   }
 
   logout() {

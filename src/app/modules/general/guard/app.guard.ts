@@ -39,17 +39,22 @@ export class AppGuard implements CanActivate {
               matricule: this.account.getMatricule(),
             };
             this.account.setFirstLogin(true);
-            this.account.getAgentActif(userInput).subscribe((res: any) => {
-              this.account.setFirstLogin(false);
-              this.account.setUser(res[0]);
-              let routeTogo = '';
-              for (let i = 0; i < route.url.length; i++) {
-                if (i == 0) routeTogo += route.url[i].path;
-                else routeTogo += '/' + route.url[i].path;
+            this.account.getAgentActif(userInput).subscribe(
+              (res: any) => {
+                this.account.setFirstLogin(false);
+                this.account.setUser(res[0]);
+                let routeTogo = '';
+                for (let i = 0; i < route.url.length; i++) {
+                  if (i == 0) routeTogo += route.url[i].path;
+                  else routeTogo += '/' + route.url[i].path;
+                }
+                this.router.navigate([routeTogo]);
+                return true;
+              },
+              (error) => {
+                this.account.logout();
               }
-              this.router.navigate([routeTogo]);
-              return true;
-            });
+            );
           },
           (error) => {
             this.account.logout();
