@@ -10,7 +10,7 @@ const routes: Routes = [
   },
   {
     path: 'general',
-    // canActivate: [AppGuard],
+    canActivate: [AppGuard],
     loadChildren: () =>
       import('./modules/general/general.module').then((m) => m.GeneralModule),
   },

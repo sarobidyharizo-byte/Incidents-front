@@ -7,11 +7,16 @@ declare interface RouteInfo {
   class: string;
 }
 export const ROUTES: RouteInfo[] = [
-  { path: 'actualite', title: 'Accueil', icon: 'business_bank', class: '' },
+  {
+    path: '/general/documentation',
+    title: 'Documentation',
+    icon: 'education_agenda-bookmark',
+    class: '',
+  },
   {
     path: '/general/page-vide',
-    title: 'Espace de travail',
-    icon: 'users_single-02',
+    title: 'Page vide',
+    icon: 'files_paper',
     class: '',
   },
 ];

@@ -10,6 +10,9 @@ import { ToastrService } from 'ngx-toastr';
 import { AccountService } from '../../services/account.service';
 import { User } from '../../model/user';
 import { Subscription } from 'rxjs';
+import { NavItem } from '../../model/nav-item';
+import { StateService } from '../../services/state.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-navbar',
@@ -24,23 +27,30 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private sidebarVisible: boolean;
   public isCollapsed = true;
   private userSubscription: Subscription | null = null;
-
+  subsState: Subscription = new Subscription();
+  items: NavItem[] = [];
   user: User | null = null;
+  FILE_SERVER: string = environment.FILE_SERVER;
 
   constructor(
     location: Location,
     private element: ElementRef,
     private router: Router,
     private toastr: ToastrService,
-    private account: AccountService
+    private account: AccountService,
+    private state: StateService
   ) {
     this.location = location;
     this.sidebarVisible = false;
   }
   ngOnDestroy(): void {
     this.userSubscription?.unsubscribe();
+    this.subsState.unsubscribe();
   }
   ngOnInit() {
+    this.subsState = this.state.nav.subscribe((res) => {
+      this.items = res as NavItem[];
+    });
     this.userSubscription = this.account.user.subscribe((res) => {
       if (res != null) {
         this.user = res;
@@ -52,6 +62,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     const navbar: HTMLElement = this.element.nativeElement;
     this.toggleButton = navbar.getElementsByClassName('navbar-toggler')[0];
     this.router.events.subscribe((event) => {
+      // this.sidebarToggle();
       this.sidebarClose();
       var $layer: any = document.getElementsByClassName('close-layer')[0];
       if ($layer) {

@@ -1,10 +1,15 @@
-<div class="logo" style="background-color: #103373 !important">
-  <a href="" class="simple-text logo-mini">
+<div class="logo" style="background-color: #103373 !important; cursor: pointer">
+  <a class="simple-text logo-mini">
     <div class="logo-img">
-      <img src="./assets/img/logocnaps.JPG" />
+      <img src="assets/img/logocnaps.JPG" />
     </div>
   </a>
-  <a href="" class="simple-text logo-normal"> CNAPS MADAGASCAR </a>
+  <a
+    class="simple-text logo-normal"
+    style="font-weight: bold; text-transform: none"
+  >
+    CNaPS MADAGASCAR
+  </a>
 </div>
 <div class="sidebar-wrapper" style="background-color: #103373 !important">
   <ul class="nav">
@@ -13,7 +18,10 @@
       *ngFor="let menuItem of menuItems"
       class="{{ menuItem.class }} nav-item"
     >
-      <a [routerLink]="[menuItem.path]">
+      <a
+        [routerLink]="[menuItem.path]"
+        style="font-weight: bold; font-size: 0.9em"
+      >
         <i class="now-ui-icons {{ menuItem.icon }}"></i>
         <p>{{ menuItem.title }}</p>
       </a>

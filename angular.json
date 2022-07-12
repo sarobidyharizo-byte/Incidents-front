@@ -31,6 +31,7 @@
             "styles": [
               "./node_modules/@angular/material/prebuilt-themes/pink-bluegrey.css",
               "node_modules/perfect-scrollbar/css/perfect-scrollbar.css",
+              "./node_modules/boxicons/css/boxicons.min.css",
               "node_modules/ngx-toastr/toastr.css",
               "src/assets/scss/now-ui-dashboard.scss",
               "src/assets/demo/demo.css",
@@ -39,6 +40,7 @@
             "scripts": [
               "node_modules/jquery/dist/jquery.js",
               "node_modules/chart.js/dist/Chart.min.js",
+              "node_modules/boxicons/dist/boxicons.js",
               "node_modules/bootstrap/dist/js/bootstrap.min.js"
             ]
           },
@@ -104,12 +106,16 @@
             "styles": [
               "./node_modules/@angular/material/prebuilt-themes/pink-bluegrey.css",
               "node_modules/perfect-scrollbar/css/perfect-scrollbar.css",
+              "./node_modules/boxicons/css/boxicons.min.css",
               "node_modules/ngx-toastr/toastr.css",
               "src/assets/scss/now-ui-dashboard.scss",
               "src/assets/demo/demo.css"
             ],
             "inlineStyleLanguage": "scss",
-            "scripts": ["node_modules/chart.js/dist/Chart.min.js"]
+            "scripts": [
+              "node_modules/chart.js/dist/Chart.min.js",
+              "node_modules/boxicons/dist/boxicons.js"
+            ]
           }
         }
       }

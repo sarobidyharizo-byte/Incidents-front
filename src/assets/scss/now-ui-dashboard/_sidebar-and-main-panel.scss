@@ -23,10 +23,17 @@
     position: relative;
     height: calc(100vh - 75px);
     overflow: auto;
-    width: 260px;
+    width: 78px;
     z-index: 4;
     padding-bottom: 100px;
+    overflow: hidden;
+    @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
 
+    li a p{
+      opacity: 0;
+      @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
+    }
+    
     .dropdown .dropdown-backdrop {
       display: none !important;
     }
@@ -40,11 +47,11 @@
     width: 45px;
     height: 35px;
     display: block;
-    margin-left: 2px;
+    margin-left: -1px;
     position: absolute;
     top: 12px;
     img {
-      width: 35px;
+      width:100%;
     }
   }
 
@@ -107,7 +114,7 @@
       &:hover:not(.active) > a,
       &:focus:not(.active) > a {
         background-color: $opacity-1;
-
+        transform: scale(1.07);
         i {
           color: $white-color;
         }
@@ -117,15 +124,17 @@
       &.active-pro > a {
         background-color: $white-color;
         box-shadow: $box-shadow;
+        
         i {
           color: $danger-color;
         }
       }
-      :hover &.active-pro > a,
+      &:hover:is(.active) > a,
       :focus &.active-pro > a {
         background-color: $white-color;
         box-shadow: $box-shadow;
         color: $danger-color;
+        transform: scale(1.07);
         i {
           color: $danger-color;
         }
@@ -178,7 +187,7 @@
 
   .logo {
     position: relative;
-    padding: $padding-base-vertical $padding-base-horizontal;
+    padding: 15px $padding-base-horizontal;
     z-index: 4;
 
     a.logo-mini,
@@ -191,13 +200,13 @@
       float: left;
       width: 34px;
       text-align: center;
-      margin-left: 10px;
-      margin-right: 12px;
+      margin-left: 5px;
+      margin-right: 20px;
     }
 
     a.logo-normal {
-      display: block;
-      opacity: 1;
+      // display: block;
+      opacity: 0;
       @include transform-translate-x(0px);
     }
 
@@ -314,9 +323,9 @@
   @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
 
   .main-content {
-    padding: 50px 30px 30px;
+    padding: 50px 50px 30px;
     min-height: calc(100vh - 92px);
-    margin-top: 20px;
+    margin-top: 35px;
   }
 
   .navbar {

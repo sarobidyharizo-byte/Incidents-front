@@ -5,6 +5,8 @@
     margin-bottom: 20px;
     box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.15);
 
+    width: calc(100% - 78px);
+    margin-left: 78px;
     a{
         vertical-align: middle;
 
@@ -87,7 +89,8 @@
     .navbar-wrapper{
         display: inline-flex;
         align-items: center;
-
+        // padding-left: 78px;
+        @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
         .navbar-minimize{
             padding-right: 10px;
 
@@ -108,10 +111,18 @@
             }
         }
     }
+    #navbarText > .navbar-nav{
+        margin-left: -6px;
+    }
+    .navbar-wrapper + .navbar-nav{
+        margin-left: 70px;
+        @include transition (0.50s, cubic-bezier(0.685, 0.0473, 0.346, 1));
+    }
 
 
 
     .navbar-nav{
+       
         &.navbar-logo{
             position: absolute;
             left: 0;
@@ -278,4 +289,7 @@
 
 .bg-white{
     background-color: $white-color !important;
+} 
+ .navbar .navbar-nav .nav-item.dropdown.profile .nav-link:not(.btn):hover,.navbar .navbar-nav .nav-item.dropdown.profile .nav-link:not(.btn):focus{
+    background-color: unset;
 }

@@ -74,15 +74,15 @@
         //     height: 1px;
         //     border-radius: 1px;
         //     background: $white-bg;
-        //
+        
         //     & + .navbar-toggler-bar{
         //         margin-top: 7px;
         //     }
-        //
+        
         //     & + .navbar-toggler-bar.navbar-kebab{
         //         margin-top: 3px;
         //     }
-        //
+        
         //     &.bar2{
         //         width: 17px;
         //         transition: width .2s linear;
@@ -398,37 +398,56 @@
 .nav-open{
     .main-panel{
         right: 0;
-        @include transform-translate-x(260px);
+        width: calc(100vw - 260px);
+        // @include transform-translate-x(260px);
     }
-
+    .navbar-wrapper{
+        // width: calc(100vw - 260px);
+        @include transform-translate-x(calc(260px - 78px));
+    }
+    .navbar-wrapper + .navbar-nav{
+        @include transform-translate-x(calc(260px - 78px));
+    }
+    .sidebar-wrapper{
+        // @include transform-translate-x(0px);
+        right: 0;
+        width: 260px ;
+        li a p{
+            opacity: 1;
+          }
+    }
     .sidebar{
-        @include transform-translate-x(0px);
+        width: 260px ;
+        .logo .logo-normal{
+            opacity: 1;
+            // padding-top: 12px;
+        }
     }
 
     body{
         position: relative;
-        overflow-x: hidden;
+        // overflow-x: hidden;
     }
 
-    .menu-on-right{
-        .main-panel{
-            @include transform-translate-x(-260px);
-        }
+    // .menu-on-right{
+    //     .main-panel{
+    //         @include transform-translate-x(-260px);
+    //     }
 
-        .navbar-collapse,
-        .sidebar{
-            @include transform-translate-x(0px);
-        }
+    //     .navbar-collapse,
+    //     .sidebar{
+    //         @include transform-translate-x(0px);
+    //     }
 
-        .navbar-translate{
-            @include transform-translate-x(-300px);
-        }
+    //     .navbar-translate{
+    //         @include transform-translate-x(-300px);
+    //     }
 
-        #bodyClick{
-            right: 260px;
-            left: auto;
-        }
-    }
+    //     #bodyClick{
+    //         right: 260px;
+    //         left: auto;
+    //     }
+    // }
 }.bar1,
 .bar2,
 .bar3 {
@@ -495,22 +514,24 @@
     display: block;
     top: 0;
     height: 100%;
-    width: 260px;
+    width: 78px;
     right: auto;
     left: 0;
     z-index: 1032;
     visibility: visible;
     overflow-y: visible;
     padding: 0;
+   
     @include transition (0.50s, cubic-bezier(0.685, 0.0473, 0.346, 1));
+   
 
-    @include transform-translate-x(-260px);
+    // @include transform-translate-x(-260px);
 }
 
 
 
 .main-panel{
-    width: 100%;
+      width: calc(100vw - 78px);
 }
 .navbar-toggle .navbar-toggler{
   display: block;

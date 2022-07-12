@@ -1,38 +1,139 @@
 <nav
-  class="navbar navbar-expand-lg navbar-transparent navbar-absolute bg-primary fixed-top"
-  style="background-color: #103373 !important; position: fixed !important"
+  class="navbar fixed-top navbar-expand-lg bg-primary"
+  style="
+    background-color: #103373 !important;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
+      rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+  "
 >
   <div class="container-fluid">
-    <div class="navbar-wrapper">
-      <div class="navbar-toggle">
-        <button type="button" class="navbar-toggler" (click)="sidebarToggle()">
-          <span class="navbar-toggler-bar bar1"></span>
-          <span class="navbar-toggler-bar bar2"></span>
-          <span class="navbar-toggler-bar bar3"></span>
-        </button>
-      </div>
-    </div>
-    <div class="navbar-collapse justify-content-end">
+    <ul class="navbar-nav mr-auto" style="color: #103373">
+      a
+    </ul>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-toggle="collapse"
+      data-target="#navbarText"
+      aria-controls="navbarText"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-bar navbar-kebab"></span>
+      <span class="navbar-toggler-bar navbar-kebab"></span>
+      <span class="navbar-toggler-bar navbar-kebab"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarText">
+      <ul class="navbar-nav mr-auto">
+        <div class="navbar-wrapper">
+          <div
+            class="navbar-toggle d-flex"
+            (click)="sidebarToggle()"
+            style="cursor: pointer"
+          >
+            <button type="button" class="navbar-toggler">
+              <span class="navbar-toggler-bar bar1"></span>
+              <span class="navbar-toggler-bar bar2"></span>
+              <span class="navbar-toggler-bar bar3"></span>
+            </button>
+            <span class="mt-1" style="color: #fff">Menu</span>
+          </div>
+        </div>
+        <ul class="navbar-nav">
+          <li
+            *ngFor="let item of items"
+            [ngClass]="{
+              'nav-item': true,
+              dropdown: item.isDropDown,
+              active: item.isActive
+            }"
+          >
+            <a
+              *ngIf="!item.isDropDown"
+              class="nav-link"
+              [routerLink]="item.link"
+              >{{ item.displayName }}</a
+            >
+            <a
+              *ngIf="item.isDropDown"
+              class="nav-link dropdown-toggle"
+              id="navbarDropdownMenuLink"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+              >{{ item.displayName }}</a
+            >
+            <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+              <a
+                class="dropdown-item"
+                *ngFor="let dropdownItem of item.dropndownElements"
+                [routerLink]="dropdownItem.link"
+                >{{ dropdownItem.displayName }}</a
+              >
+            </div>
+          </li>
+        </ul>
+      </ul>
+
+      <span style="color: white; margin-right: 10px">{{ user?.nom }}</span>
+
       <ul class="navbar-nav">
-        <li class="nav-item">{{ user?.nom }} &nbsp;&nbsp;&nbsp;</li>
-        <!-- <li class="nav-item">
-          {{directionUser}}
-        </li>
-        <li class="nav-item">
-          {{serviceUser}}
-        </li> -->
-        <li class="nav-item">( {{ user?.fonction }} )</li>
-        <li
-          class="nav-item"
-          style="padding-left: 50px"
-          (click)="deconex()"
-          id="deco"
-        >
-          <img
-            style="height: 25px; width: 25px; padding: 0"
-            src="./assets/img/logout.png"
-            title="Déconnexion"
-          />
+        <li class="nav-item dropdown profile">
+          <a
+            class="nav-link dropdown-toggle"
+            href="#"
+            id="navbarDropdownMenuLink"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <!-- <i class="fa fas fa-user-circle fa-xl" style="margin-right: 8px;"></i> -->
+            <img
+              width="35px"
+              style="
+                margin-right: 8px;
+                border-radius: 50%;
+                margin-top: -1vh !important;
+              "
+              class="imageProfil"
+              src="{{ FILE_SERVER }}/pictures/agent/{{ user?.matricule }}"
+            />
+          </a>
+          <div
+            class="dropdown-menu dropdown-menu-right"
+            aria-labelledby="navbarDropdownMenuLink"
+            style="
+              box-shadow: 5px 5px 10px rgba(47, 47, 47, 0.304) !important;
+              border-radius: 4px;
+              background-color: #ebecf1 !important;
+            "
+          >
+            <div
+              style="text-align: center; width: fit-content"
+              class="userLi pl-3"
+            >
+              <p
+                style="font-size: 11px !important; font-weight: 750 !important"
+              >
+                {{ user?.fonction }}
+              </p>
+            </div>
+            <hr style="margin-top: 2px" />
+            <a
+              class="dropdown-item decoM d-flex align-items-center justify-content-center"
+              (click)="deconex()"
+              style="
+                color: rgba(168, 43, 43, 0.822) !important;
+                cursor: pointer;
+                font-size: 14px !important;
+                font-weight: bold;
+              "
+            >
+              <div class="pt-2">Déconnexion &nbsp;</div>
+              <i class="bx bx-log-in bx-sm pt-1"></i>
+            </a>
+          </div>
         </li>
       </ul>
     </div>
