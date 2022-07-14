@@ -17,9 +17,10 @@
     display: none !important;
 }
 
-.userLi:hover, .NomPrenom:hover, .decoM:hover{
+.userLi:hover, .NomPrenom:hover, .decoM:hover,.nomUser:hover{
     transform: scale(1.02) !important;
       transition: transform .5s ease !important;
+      cursor: pointer;
 }
 .menuOption:hover, .imageProfil:hover {
     transform: scale(1.04) !important;

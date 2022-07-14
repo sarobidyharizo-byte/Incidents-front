@@ -60,7 +60,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     });
     this.listTitles = ROUTES.filter((listTitle) => listTitle);
     const navbar: HTMLElement = this.element.nativeElement;
-    this.toggleButton = navbar.getElementsByClassName('navbar-toggler')[0];
+    this.toggleButton = navbar.getElementsByClassName('navbar-toggler')[1];
     this.router.events.subscribe((event) => {
       // this.sidebarToggle();
       this.sidebarClose();

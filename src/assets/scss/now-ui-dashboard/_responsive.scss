@@ -399,17 +399,14 @@
     .main-panel{
         right: 0;
         width: calc(100vw - 260px);
-        // @include transform-translate-x(260px);
     }
     .navbar-wrapper{
-        // width: calc(100vw - 260px);
         @include transform-translate-x(calc(260px - 78px));
     }
     .navbar-wrapper + .navbar-nav{
         @include transform-translate-x(calc(260px - 78px));
     }
     .sidebar-wrapper{
-        // @include transform-translate-x(0px);
         right: 0;
         width: 260px ;
         li a p{
@@ -426,7 +423,6 @@
 
     body{
         position: relative;
-        // overflow-x: hidden;
     }
 
     // .menu-on-right{
