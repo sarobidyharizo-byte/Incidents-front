@@ -41,7 +41,6 @@ export class SidebarComponent implements OnInit {
       .get<any>('/assets/config.json', { headers })
       .subscribe((config) => {
         this.config = config;
-        console.log('App version : ' + config.version);
       });
     this.menuItems = ROUTES.filter((menuItem) => menuItem);
   }

@@ -57,7 +57,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
       .get<any>('/assets/config.json', { headers })
       .subscribe((config) => {
         this.config = config;
-        console.log('App version : ' + config.version);
       });
     this.subsState = this.state.nav.subscribe((res) => {
       this.items = res as NavItem[];
