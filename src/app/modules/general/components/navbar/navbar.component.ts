@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
 import { NavItem } from '../../model/nav-item';
 import { StateService } from '../../services/state.service';
 import { environment } from 'src/environments/environment';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'app-navbar',
@@ -20,7 +21,6 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./navbar.component.css'],
 })
 export class NavbarComponent implements OnInit, OnDestroy {
-  private listTitles: any[] = [];
   location: Location;
   mobile_menu_visible: any = 0;
   private toggleButton: any;
@@ -36,18 +36,29 @@ export class NavbarComponent implements OnInit, OnDestroy {
     location: Location,
     private element: ElementRef,
     private router: Router,
-    private toastr: ToastrService,
     private account: AccountService,
-    private state: StateService
+    private state: StateService,
+    private httpClient: HttpClient
   ) {
     this.location = location;
     this.sidebarVisible = false;
   }
+  config: any;
   ngOnDestroy(): void {
     this.userSubscription?.unsubscribe();
     this.subsState.unsubscribe();
   }
   ngOnInit() {
+    const headers = new HttpHeaders()
+      .set('Cache-Control', 'no-cache')
+      .set('Pragma', 'no-cache');
+
+    this.httpClient
+      .get<any>('/assets/config.json', { headers })
+      .subscribe((config) => {
+        this.config = config;
+        console.log('App version : ' + config.version);
+      });
     this.subsState = this.state.nav.subscribe((res) => {
       this.items = res as NavItem[];
     });
@@ -58,17 +69,21 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.getAgent();
       }
     });
-    this.listTitles = ROUTES.filter((listTitle) => listTitle);
     const navbar: HTMLElement = this.element.nativeElement;
-    this.toggleButton = navbar.getElementsByClassName('navbar-toggler')[1];
-    this.router.events.subscribe((event) => {
-      // this.sidebarToggle();
-      this.sidebarClose();
-      var $layer: any = document.getElementsByClassName('close-layer')[0];
-      if ($layer) {
-        $layer.remove();
-        this.mobile_menu_visible = 0;
-      }
+
+    const test = navbar.getElementsByClassName('navbar-toggler');
+
+    setTimeout(() => {
+      this.toggleButton = test[1];
+      this.router.events.subscribe((event) => {
+        this.sidebarClose();
+
+        var $layer: any = document.getElementsByClassName('close-layer')[0];
+        if ($layer) {
+          $layer.remove();
+          this.mobile_menu_visible = 0;
+        }
+      });
     });
   }
 
@@ -87,28 +102,10 @@ export class NavbarComponent implements OnInit, OnDestroy {
     });
   }
 
-  collapse() {
-    this.isCollapsed = !this.isCollapsed;
-    const navbar = document.getElementsByTagName('nav')[0];
-    console.log(navbar);
-    if (!this.isCollapsed) {
-      navbar.classList.remove('navbar-transparent');
-      navbar.classList.add('bg-white');
-    } else {
-      navbar.classList.add('navbar-transparent');
-      navbar.classList.remove('bg-white');
-    }
-  }
-
   sidebarOpen() {
     const toggleButton = this.toggleButton;
-    const mainPanel = <HTMLElement>(
-      document.getElementsByClassName('main-panel')[0]
-    );
+
     const html = document.getElementsByTagName('html')[0];
-    // if (window.innerWidth < 991) {
-    //   mainPanel.style.position = "fixed";
-    // }
 
     setTimeout(function () {
       toggleButton.classList.add('toggled');
@@ -121,19 +118,10 @@ export class NavbarComponent implements OnInit, OnDestroy {
   sidebarClose() {
     const html = document.getElementsByTagName('html')[0];
     this.toggleButton.classList.remove('toggled');
-    /*  const mainPanel = <HTMLElement>document.getElementsByClassName('main-panel')[0];
- 
-     if (window.innerWidth < 991) {
-       setTimeout(function () {
-         mainPanel.style.position = '';
-       }, 500);
-     } */
     this.sidebarVisible = false;
     html.classList.remove('nav-open');
   }
   sidebarToggle() {
-    // const toggleButton = this.toggleButton;
-    // const html = document.getElementsByTagName('html')[0];
     var $toggle = document.getElementsByClassName('navbar-toggler')[0];
 
     if (this.sidebarVisible === false) {
@@ -144,7 +132,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     const html = document.getElementsByTagName('html')[0];
 
     if (this.mobile_menu_visible == 1) {
-      // $('html').removeClass('nav-open');
       html.classList.remove('nav-open');
       var $layer: any = document.getElementsByClassName('close-layer')[0];
       if ($layer) {
@@ -189,20 +176,5 @@ export class NavbarComponent implements OnInit, OnDestroy {
       html.classList.add('nav-open');
       this.mobile_menu_visible = 1;
     }
-  }
-
-  getTitle() {
-    let titlee: any = this.location.prepareExternalUrl(this.location.path());
-    if (titlee.charAt(0) === '#') {
-      titlee = titlee.slice(2);
-    }
-    titlee = titlee.split('/').pop();
-
-    for (var item = 0; item < this.listTitles.length; item++) {
-      if (this.listTitles[item].path === titlee) {
-        return this.listTitles[item].title;
-      }
-    }
-    return 'Dashboard';
   }
 }

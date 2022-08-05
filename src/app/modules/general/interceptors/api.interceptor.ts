@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -7,23 +7,34 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
-import { Observable, throwError } from 'rxjs';
+import { Observable, Subscription, throwError } from 'rxjs';
 import { AccountService } from '../services/account.service';
+import { User } from '../model/user';
 
 @Injectable({ providedIn: 'root' })
-export class ApiInterceptor implements HttpInterceptor {
-  constructor(private account: AccountService) {}
+export class ApiInterceptor implements HttpInterceptor, OnDestroy {
+  private userSubscription: Subscription | null = null;
+  constructor(private account: AccountService) {
+    this.userSubscription = this.account.user.subscribe((res) => {
+      if (res != null) {
+        this.user = res;
+      }
+    });
+  }
 
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
+  }
+  user: User | null = null;
   intercept(
     request: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     if (!request.url.includes('access-token')) {
       request = request.clone({
-        headers: request.headers.set(
-          'Authorization',
-          `Bearer ${this.account.getToken()}`
-        ),
+        headers: request.headers
+          .set('Authorization', `Bearer ${this.account.getToken()}`)
+          .set('utilisateur', this.user ? this.user.matricule : ''),
       });
       return next.handle(request).pipe<any>(
         catchError((err: HttpErrorResponse) => {

@@ -1,5 +1,11 @@
 <nav
-  class="navbar fixed-top navbar-expand-lg bg-primary"
+  [ngClass]="{
+    navbar: true,
+    'fixed-top': true,
+    'navbar-expand-lg': true,
+    'bg-primary': true,
+    'hide-sidebar': config?.hideSideBar || config?.hideMenuButton
+  }"
   style="
     background-color: #103373 !important;
     box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px,
@@ -7,9 +13,9 @@
   "
 >
   <div class="container-fluid">
-    <ul class="navbar-nav mr-auto" style="color: #103373">
+    <!-- <ul class="navbar-nav mr-auto" style="color: #103373">
       a
-    </ul>
+    </ul> -->
     <button
       class="navbar-toggler"
       type="button"
@@ -26,21 +32,45 @@
 
     <div class="collapse navbar-collapse" id="navbarText">
       <ul class="navbar-nav mr-auto">
-        <div class="navbar-wrapper">
+        <ng-container *ngIf="!config?.hideMenuButton">
           <div
-            class="navbar-toggle d-flex"
-            (click)="sidebarToggle()"
-            style="cursor: pointer"
+            [ngClass]="{
+              'navbar-wrapper': true,
+              'hide-sidebar': config?.hideSideBar
+            }"
           >
-            <button type="button" class="navbar-toggler">
-              <span class="navbar-toggler-bar bar1"></span>
-              <span class="navbar-toggler-bar bar2"></span>
-              <span class="navbar-toggler-bar bar3"></span>
-            </button>
-            <span class="mt-1" style="color: #fff">Menu</span>
+            <div
+              class="navbar-toggle d-flex"
+              (click)="sidebarToggle()"
+              style="cursor: pointer"
+            >
+              <button type="button" class="navbar-toggler">
+                <span class="navbar-toggler-bar bar1"></span>
+                <span class="navbar-toggler-bar bar2"></span>
+                <span class="navbar-toggler-bar bar3"></span>
+              </button>
+              <span class="mt-1" style="color: #fff">Menu</span>
+            </div>
           </div>
-        </div>
-        <ul class="navbar-nav">
+        </ng-container>
+        <ng-container *ngIf="config?.hideMenuButton">
+          <div
+            [ngClass]="{
+              'navbar-wrapper': true,
+              'hide-sidebar': config?.hideSideBar
+            }"
+          >
+            <a class="siteP" href="http://192.168.6.80"
+              ><i class="fa fas fa-home fa-lg"></i> &nbsp;Accueil LUCY
+            </a>
+          </div>
+        </ng-container>
+        <ul
+          [ngClass]="{
+            'navbar-nav': true,
+            'hide-sidebar': config?.hideSideBar
+          }"
+        >
           <li
             *ngFor="let item of items"
             [ngClass]="{
@@ -51,19 +81,24 @@
           >
             <a
               *ngIf="!item.isDropDown"
-              class="nav-link"
+              class="nav-link d-flex"
               [routerLink]="item.link"
-              >{{ item.displayName }}</a
+              ><i [class]="item.iconName"></i> &nbsp;&nbsp;{{
+                item.displayName
+              }}</a
             >
             <a
               *ngIf="item.isDropDown"
-              class="nav-link dropdown-toggle"
+              class="nav-link d-flex"
               id="navbarDropdownMenuLink"
               data-toggle="dropdown"
               aria-haspopup="true"
               aria-expanded="false"
-              >{{ item.displayName }}</a
-            >
+              ><i [class]="item.iconName"></i> &nbsp;
+              {{ item.displayName }}
+              &nbsp;
+              <span class="dropdown-toggle"></span>
+            </a>
             <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
               <a
                 class="dropdown-item"
@@ -76,9 +111,11 @@
         </ul>
       </ul>
 
-      <span style="color: white; margin-right: 10px" class="nomUser">{{
-        user?.nom
-      }}</span>
+      <span
+        style="color: white; margin-right: 10px; font-weight: bold"
+        class="nomUser"
+        >{{ user?.nom }}</span
+      >
 
       <ul class="navbar-nav">
         <li class="nav-item dropdown profile">

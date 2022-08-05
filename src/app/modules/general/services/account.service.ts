@@ -80,7 +80,17 @@ export class AccountService {
   }
 
   logout() {
+    var data = {
+      matricule: this.getMatricule(),
+    };
     sessionStorage.clear();
-    window.location.href = 'http://192.168.6.80';
+    this.http.post(`${environment.PRINCIPAL}/api/auth/logout`, data).subscribe(
+      (data) => {
+        window.location.href = 'http://192.168.6.80';
+      },
+      (err) => {
+        window.location.href = 'http://192.168.6.80';
+      }
+    );
   }
 }

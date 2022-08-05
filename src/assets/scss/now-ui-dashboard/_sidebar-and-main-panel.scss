@@ -42,7 +42,41 @@
       border: none;
     }
   }
+  .sidebar-wrapper.hide-sidebar {
+    position: relative;
+    height: calc(100vh - 75px);
+    overflow: auto;
+    width: 0px;
+    z-index: 4;
+    padding-bottom: 100px;
+    overflow: hidden;
+    @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
 
+    li a p{
+      opacity: 0;
+      @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
+    }
+    
+    .dropdown .dropdown-backdrop {
+      display: none !important;
+    }
+
+    .navbar-form {
+      border: none;
+    }
+  }
+
+  // .logo-img {
+  //   width: 45px;
+  //   height: 35px;
+  //   display: block;
+  //   margin-left: -1px;
+  //   position: absolute;
+  //   top: 12px;
+  //   img {
+  //     width:100%;
+  //   }
+  // }
   .logo-img {
     width: 45px;
     height: 35px;
@@ -53,6 +87,19 @@
     img {
       width:100%;
     }
+    @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
+  }
+  .logo-img.hide-sidebar {
+    width: 0px;
+    height: 35px;
+    display: block;
+    margin-left: -1px;
+    position: absolute;
+    top: 12px;
+    img {
+      width:0%;
+    }
+    @include transition(0.5s, cubic-bezier(0.685, 0.0473, 0.346, 1));
   }
 
   .navbar-minimize {
@@ -189,7 +236,7 @@
     position: relative;
     padding: 15px $padding-base-horizontal;
     z-index: 4;
-
+    @extend .animation-transition-general;
     a.logo-mini,
     a.logo-normal {
       @extend .animation-transition-general;
@@ -242,7 +289,63 @@
       overflow: hidden;
     }
   }
+  .logo.hide-sidebar {
+    position: relative;
+    padding: 0px 0px;
+    z-index: 4;
+    @extend .animation-transition-general;
+    a.logo-mini,
+    a.logo-normal {
+      @extend .animation-transition-general;
+    }
 
+    a.logo-mini {
+      opacity: 1;
+      float: left;
+      width: 34px;
+      text-align: center;
+      margin-left: 5px;
+      margin-right: 20px;
+    }
+
+    a.logo-normal {
+      // display: block;
+      opacity: 0;
+      @include transform-translate-x(0px);
+    }
+
+    &:after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 15px;
+      height: 1px;
+      width: calc(100% - 30px);
+      background-color: $opacity-5;
+    }
+
+    p {
+      float: left;
+      font-size: 20px;
+      margin: 10px 10px;
+      color: $white-color;
+      line-height: 20px;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .simple-text {
+      text-transform: uppercase;
+      padding: $padding-base-vertical 0;
+      display: block;
+      white-space: nowrap;
+      font-size: $font-size-large;
+      color: $white-color;
+      text-decoration: none;
+      font-weight: $font-weight-normal;
+      line-height: 30px;
+      overflow: hidden;
+    }
+  }
   .logo-tim {
     border-radius: 50%;
     border: 1px solid #333;

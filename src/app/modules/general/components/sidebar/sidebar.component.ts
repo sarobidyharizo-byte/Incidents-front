@@ -1,3 +1,4 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 
 declare interface RouteInfo {
@@ -28,10 +29,20 @@ export const ROUTES: RouteInfo[] = [
 })
 export class SidebarComponent implements OnInit {
   menuItems: any[] = [];
-
-  constructor() {}
+  config: any;
+  constructor(private httpClient: HttpClient) {}
 
   ngOnInit() {
+    const headers = new HttpHeaders()
+      .set('Cache-Control', 'no-cache')
+      .set('Pragma', 'no-cache');
+
+    this.httpClient
+      .get<any>('/assets/config.json', { headers })
+      .subscribe((config) => {
+        this.config = config;
+        console.log('App version : ' + config.version);
+      });
     this.menuItems = ROUTES.filter((menuItem) => menuItem);
   }
 }

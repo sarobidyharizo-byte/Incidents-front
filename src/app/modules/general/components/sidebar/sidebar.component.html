@@ -1,6 +1,9 @@
-<div class="logo" style="background-color: #103373 !important; cursor: pointer">
+<div
+  [ngClass]="{ logo: true, 'hide-sidebar': config?.hideSideBar }"
+  style="background-color: #103373 !important; cursor: pointer"
+>
   <a class="simple-text logo-mini">
-    <div class="logo-img">
+    <div [ngClass]="{ 'logo-img': true, 'hide-sidebar': config?.hideSideBar }">
       <img src="assets/img/logocnaps.JPG" />
     </div>
   </a>
@@ -11,7 +14,10 @@
     CNaPS MADAGASCAR
   </a>
 </div>
-<div class="sidebar-wrapper" style="background-color: #103373 !important">
+<div
+  [ngClass]="{ 'sidebar-wrapper': true, 'hide-sidebar': config?.hideSideBar }"
+  style="background-color: #103373 !important"
+>
   <ul class="nav">
     <li
       routerLinkActive="active"

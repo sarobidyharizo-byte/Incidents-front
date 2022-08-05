@@ -7,11 +7,6 @@
     transition: transform .5s ease;
 }
 
-.navM {
-    box-shadow: 0 8px 8px 0 rgb(92 88 88 / 86%) !important;
-    background-color: #103373 !important;
-    position: fixed !important;
-}
 
 .dispNone {
     display: none !important;
@@ -22,7 +17,20 @@
       transition: transform .5s ease !important;
       cursor: pointer;
 }
-.menuOption:hover, .imageProfil:hover {
+.menuOption:hover, .imageProfil:hover ,.siteP:hover{
     transform: scale(1.04) !important;
       transition: transform .5s ease !important;
+}
+.siteP {
+    font-weight: 550; cursor: pointer; color: white; text-decoration: none;
+}
+.nav-link:not(i),.dropdown-item{
+    font-weight: bolder;
+    font-size: .8em !important;
+}
+.nav-link i{
+    font-size: 1.8em;
+}
+.nav-link{
+    cursor: pointer;
 }

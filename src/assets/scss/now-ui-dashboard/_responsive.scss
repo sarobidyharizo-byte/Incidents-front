@@ -400,12 +400,25 @@
         right: 0;
         width: calc(100vw - 260px);
     }
+    .main-panel.hide-sidebar{
+        right: 0;
+        width: calc(100vw - 260px);
+    }
+    //ito le misy anle tsipika anak 3 kely tsindrina refa amoka sidebar
     .navbar-wrapper{
         @include transform-translate-x(calc(260px - 78px));
     }
+    .navbar-wrapper.hide-sidebar{
+        @include transform-translate-x(calc(260px - 5px));
+    }
+     //ito le misy anle menu eo am navbar
     .navbar-wrapper + .navbar-nav{
         @include transform-translate-x(calc(260px - 78px));
     }
+    .navbar-wrapper + .navbar-nav.hide-sidebar{
+        @include transform-translate-x(calc(260px - 5px));
+    }
+    //opacité anle libelllé amle side bar menu
     .sidebar-wrapper{
         right: 0;
         width: 260px ;
@@ -413,12 +426,46 @@
             opacity: 1;
           }
     }
+    .sidebar-wrapper.hide-sidebar{
+        right: 0;
+        width: 260px ;
+        li a p{
+            opacity: 1;
+          }
+    }
+     //opacité anle libelllé amle logo cnaps
     .sidebar{
         width: 260px ;
         .logo .logo-normal{
             opacity: 1;
             // padding-top: 12px;
         }
+        
+    }
+    .sidebar.hide-sidebar{
+        width: 260px ;
+        .logo {
+            padding: 15px $padding-base-horizontal;
+            a.logo-normal {
+                // display: block;
+                opacity: 1;
+               
+              }
+            // padding-top: 12px;
+          
+        }
+        
+        .logo-img {
+            width: 45px;
+            height: 35px;
+            display: block;
+            margin-left: -1px;
+            position: absolute;
+            top: 12px;
+            img {
+              width:100%;
+            }
+          }
     }
 
     body{
@@ -523,11 +570,32 @@
 
     // @include transform-translate-x(-260px);
 }
+.sidebar.hide-sidebar,
+.bootstrap-navbar {
+    position: fixed;
+    display: block;
+    top: 0;
+    height: 100%;
+    width: 0px;
+    right: auto;
+    left: 0;
+    z-index: 1032;
+    visibility: visible;
+    overflow-y: visible;
+    padding: 0;
+   
+    @include transition (0.50s, cubic-bezier(0.685, 0.0473, 0.346, 1));
+   
+
+    // @include transform-translate-x(-260px);
+}
 
 
-
+.main-panel.hide-sidebar{
+      width: 100%;
+}
 .main-panel{
-      width: calc(100vw - 78px);
+    width: calc(100vw - 78px);
 }
 .navbar-toggle .navbar-toggler{
   display: block;
