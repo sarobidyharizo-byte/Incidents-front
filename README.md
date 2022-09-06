@@ -10,6 +10,7 @@
 - vous pouver trouver les models de formulaires,inputs,boutons,... et une modele de page vide dans `/modules/general/pages`
 - vous pouver ajouter les menus du sidebar dans le tableau `ROUTES` dans `/modules/general/components/sidebar/sidebar.components.ts`
 - Pour test en local, ne pas activer l'interceptor et l'app AppGuard
+- Dans `src/assets/config.json` , vous pouvez configurer le `side-menu` (le menu à gauche) et la version de l'application. Par defaut, `hideMenuButton : true`, le side-menu ne s'ouvre pas et le boutton du side-menu n'est pas visible 
 
 ## installation
 
