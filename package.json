@@ -48,7 +48,7 @@
     "ng2-pdf-viewer": "^7.0.2",
     "ngx-bootstrap": "^8.0.0",
     "ngx-select-ex": "^8.0.1",
-    "ngx-spinner": "^13.0.0",
+    "ngx-spinner": "^8.1.0",
     "ngx-toastr": "^14.2.1",
     "nouislider": "^15.5.1",
     "perfect-scrollbar": "^1.5.5",
