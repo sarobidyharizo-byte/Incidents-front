@@ -16,7 +16,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private spinner: NgxSpinnerService,
     private account: AccountService,
     private httpClient: HttpClient
-  ) {}
+  ) { }
   ngOnInit(): void {
     this.isLoginSubscription = this.account.firstLogin.subscribe((res) => {
       if (res) {
@@ -26,6 +26,9 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.config = require("./../assets/config.json");
+    console.log("Client version: " + this.config?.version);
+
     const headers = new HttpHeaders()
       .set('Cache-Control', 'no-cache')
       .set('Pragma', 'no-cache');
@@ -33,8 +36,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.httpClient
       .get<any>('/assets/config.json', { headers })
       .subscribe((config) => {
-        this.config = config;
-        console.log('App version : ' + config.version);
+        console.log("Server version : " + config.version);
+        if (config.version !== this.config?.version) {
+          console.log("New version available !");
+          this.httpClient
+            .get("", { headers, responseType: "text" })
+            .subscribe(() => location.reload());
+        }
       });
   }
   ngOnDestroy(): void {
