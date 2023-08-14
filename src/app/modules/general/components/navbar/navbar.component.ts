@@ -1,9 +1,9 @@
-import { Component, OnInit, ElementRef, OnDestroy } from '@angular/core';
-import { ROUTES } from '../sidebar/sidebar.component';
+import { Component, OnInit, ElementRef, OnDestroy, ChangeDetectorRef } from '@angular/core';
+// import { ROUTES } from '../sidebar/sidebar.component';
 import {
   Location,
-  LocationStrategy,
-  PathLocationStrategy,
+  // LocationStrategy,
+  // PathLocationStrategy,
 } from '@angular/common';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -14,6 +14,7 @@ import { NavItem } from '../../model/nav-item';
 import { StateService } from '../../services/state.service';
 import { environment } from 'src/environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+// import { JSONResponse } from 'src/app/modules/recouvrement/model/JSONResponse';
 
 @Component({
   selector: 'app-navbar',
@@ -30,15 +31,22 @@ export class NavbarComponent implements OnInit, OnDestroy {
   subsState: Subscription = new Subscription();
   items: NavItem[] = [];
   user: User | null = null;
-  FILE_SERVER: string = environment.FILE_SERVER;
+
+  FILESTORAGE: string = environment.FILESTORAGE;
+
+  nb_message = 0;
+  es: EventSource | null = null;
+  token: any;
 
   constructor(
+    private toastr: ToastrService,
     location: Location,
     private element: ElementRef,
     private router: Router,
     private account: AccountService,
     private state: StateService,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private ref: ChangeDetectorRef,
   ) {
     this.location = location;
     this.sidebarVisible = false;
@@ -47,6 +55,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.userSubscription?.unsubscribe();
     this.subsState.unsubscribe();
+    if (this.es != null) {
+      this.es.close();
+    }
   }
   ngOnInit() {
     const headers = new HttpHeaders()
@@ -67,8 +78,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
       } else if (res == null && this.account.getMatricule() != null) {
         this.getAgent();
       }
+      this.token = this.account.getToken();
+      console.log(this.token);
     });
     const navbar: HTMLElement = this.element.nativeElement;
+
 
     const test = navbar.getElementsByClassName('navbar-toggler');
 
@@ -86,6 +100,33 @@ export class NavbarComponent implements OnInit, OnDestroy {
     });
   }
 
+  navigate(lienApp: any) {
+    this.openPopupPage(lienApp);
+  }
+  openPopupPage(url: any) {
+    var tkn = "tkn";
+    console.log(this.token);
+
+    console.log(url + "/login?" + tkn + "=" + this.token);
+
+    window.open(url + "/login?" + tkn + "=" + this.token, "_blank");
+
+  }
+
+  goToMessage() {
+    this.navigate("http://192.168.6.80:9025/messagerie/index")
+  }
+
+  getUnreadMsg() {
+    const requestUrl = `${environment.GRH}/msg/get-unread/${this.user?.matricule}`;
+    this.httpClient.get(requestUrl).subscribe(
+      (res: any) => {
+        console.log(res);
+        this.nb_message = res.response;
+      }
+    );
+  }
+
   deconex() {
     this.account.logout();
   }
@@ -95,8 +136,30 @@ export class NavbarComponent implements OnInit, OnDestroy {
       matricule: this.account.getMatricule(),
     };
     this.account.getAgentActif(userInput).subscribe((res: any) => {
-      console.log(' this.dataTobackInfoAgent.matricule', res);
+      // console.log(' this.dataTobackInfoAgent.matricule', res);
       this.user = res[0] as User;
+      this.getUnreadMsg();
+      const u = new URL(environment.MERCURE_PUBLISH_URL);
+      // u.searchParams.append('topic', 'messagerieDiscuS01');
+      u.searchParams.append('topic', 'messagerieUnreadS01');
+      u.searchParams.append('topic', 'messagerieNotifS01');
+      // u.searchParams.append('topic', 'messagerieListeS01');
+      this.es = new EventSource(u.href);
+      this.es.onmessage = e => {
+        var res = JSON.parse(e.data);
+        //console.log(res);
+
+        if (res.message != undefined && res.message == this.user?.matricule) { //messagerieListeS01
+          this.nb_message = res.response;
+          this.ref.detectChanges();
+        }
+
+        if (res.message != undefined && res.message == this.user?.matricule + 'NOTIF') { //messagerieNotifS01
+          this.toastr.info(res.response);
+          this.ref.detectChanges();
+        }
+
+      }
       this.account.setUser(this.user);
     });
   }
