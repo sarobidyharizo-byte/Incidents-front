@@ -10,33 +10,32 @@
       rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
   ">
   <div class="container-fluid">
-
-    <div class="collapse navbar-collapse" id="navbarText">
+    <ng-container *ngIf="!config?.hideMenuButton">
+      <div [ngClass]="{
+              'navbar-wrapper': true,
+              'hide-sidebar': config?.hideSideBar
+            }">
+        <div class="navbar-toggle d-flex" (click)="sidebarToggle()" style="cursor: pointer">
+          <button type="button" class="navbar-toggler">
+            <span class="navbar-toggler-bar bar1"></span>
+            <span class="navbar-toggler-bar bar2"></span>
+            <span class="navbar-toggler-bar bar3"></span>
+          </button>
+          <span class="mt-1" style="color: #fff">Menu</span>
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="config?.hideMenuButton">
+      <div [ngClass]="{
+              'navbar-wrapper': true,
+              'hide-sidebar': config?.hideSideBar
+            }">
+        <a class="siteP" href="http://192.168.6.80"><i class="fa fas fa-home fa-lg"></i> &nbsp;Accueil LUCY
+        </a>
+      </div>
+    </ng-container>
+    <div class="navbar-collapse justify-content-end">
       <ul class="navbar-nav mr-auto">
-        <ng-container *ngIf="!config?.hideMenuButton">
-          <div [ngClass]="{
-              'navbar-wrapper': true,
-              'hide-sidebar': config?.hideSideBar
-            }">
-            <div class="navbar-toggle d-flex" (click)="sidebarToggle()" style="cursor: pointer">
-              <button type="button" class="navbar-toggler">
-                <span class="navbar-toggler-bar bar1"></span>
-                <span class="navbar-toggler-bar bar2"></span>
-                <span class="navbar-toggler-bar bar3"></span>
-              </button>
-              <span class="mt-1" style="color: #fff">Menu</span>
-            </div>
-          </div>
-        </ng-container>
-        <ng-container *ngIf="config?.hideMenuButton">
-          <div [ngClass]="{
-              'navbar-wrapper': true,
-              'hide-sidebar': config?.hideSideBar
-            }">
-            <a class="siteP" href="http://192.168.6.80"><i class="fa fas fa-home fa-lg"></i> &nbsp;Accueil LUCY
-            </a>
-          </div>
-        </ng-container>
         <ul [ngClass]="{
             'navbar-nav': true,
             'hide-sidebar': config?.hideSideBar
