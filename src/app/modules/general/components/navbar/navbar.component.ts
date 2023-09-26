@@ -32,7 +32,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   items: NavItem[] = [];
   user: User | null = null;
 
-  FILESTORAGE: string = environment.FILESTORAGE;
+  FILE_STORAGE: string = environment.FILE_STORAGE;
 
   nb_message = 0;
   es: EventSource | null = null;
@@ -68,6 +68,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
       .get<any>('/assets/config.json', { headers })
       .subscribe((config) => {
         this.config = config;
+        this.ref.detectChanges()
+        this.initSideBar()
       });
     this.subsState = this.state.nav.subscribe((res) => {
       this.items = res as NavItem[];
@@ -75,31 +77,28 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.userSubscription = this.account.user.subscribe((res) => {
       if (res != null) {
         this.user = res;
+        this.token = this.account.getToken();
+        console.log(this.token);
       } else if (res == null && this.account.getMatricule() != null) {
         this.getAgent();
       }
-      this.token = this.account.getToken();
-      console.log(this.token);
     });
+
+
+  }
+  initSideBar() {
     const navbar: HTMLElement = this.element.nativeElement;
-
-
     const test = navbar.getElementsByClassName('navbar-toggler');
-
-    setTimeout(() => {
-      this.toggleButton = test[1];
-      this.router.events.subscribe((event) => {
-        this.sidebarClose();
-
-        var $layer: any = document.getElementsByClassName('close-layer')[0];
-        if ($layer) {
-          $layer.remove();
-          this.mobile_menu_visible = 0;
-        }
-      });
+    this.toggleButton = test[0];
+    this.router.events.subscribe((event) => {
+      this.sidebarClose();
+      var $layer: any = document.getElementsByClassName('close-layer')[0];
+      if ($layer) {
+        $layer.remove();
+        this.mobile_menu_visible = 0;
+      }
     });
   }
-
   navigate(lienApp: any) {
     this.openPopupPage(lienApp);
   }
@@ -138,6 +137,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.account.getAgentActif(userInput).subscribe((res: any) => {
       // console.log(' this.dataTobackInfoAgent.matricule', res);
       this.user = res[0] as User;
+
       this.getUnreadMsg();
       const u = new URL(environment.MERCURE_PUBLISH_URL);
       // u.searchParams.append('topic', 'messagerieDiscuS01');
