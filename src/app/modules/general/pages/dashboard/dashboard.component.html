@@ -1,0 +1,127 @@
+<div class="dashboard-page">
+  <header class="dashboard-heading">
+    <div class="dashboard-title">
+      <span class="dashboard-heading-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Tableau de bord</h1>
+        <p>Vue d'ensemble de la gestion des incidents applicatifs</p>
+      </div>
+    </div>
+    <div class="heading-actions">
+      <button type="button" class="refresh-expand" [class.is-loading]="loading" aria-label="Actualiser" (click)="loadDashboard()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+        <span>Actualiser</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="api-error alert alert-danger" role="alert" *ngIf="apiError">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ apiError }}</span>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadDashboard()">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer
+    </button>
+  </div>
+
+  <section class="summary-grid" *ngIf="!loading; else loadingTpl" aria-label="Résumé des tickets">
+    <article class="summary-card card-total">
+      <span class="card-icon"><i class="bi bi-ticket-detailed-fill" aria-hidden="true"></i></span>
+      <strong class="card-value">{{ stats.totalIncidents || 0 }}</strong>
+      <div class="card-content">
+        <span class="card-title">Total des tickets</span>
+        <span class="card-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 12% <small>par rapport au mois dernier</small></span>
+      </div>
+    </article>
+    <article class="summary-card card-open">
+      <span class="card-icon"><i class="bi bi-folder-fill" aria-hidden="true"></i></span>
+      <strong class="card-value">{{ stats.incidentsNouveaux || 0 }}</strong>
+      <div class="card-content">
+        <span class="card-title">Ouverts</span>
+        <span class="card-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 5% <small>en attente de prise en charge</small></span>
+      </div>
+    </article>
+    <article class="summary-card card-progress">
+      <span class="card-icon"><i class="bi bi-gear-fill" aria-hidden="true"></i></span>
+      <strong class="card-value">{{ stats.incidentsEnCours || 0 }}</strong>
+      <div class="card-content">
+        <span class="card-title">En cours</span>
+        <span class="card-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 8% <small>en traitement</small></span>
+      </div>
+    </article>
+    <article class="summary-card card-resolved">
+      <span class="card-icon"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+      <strong class="card-value">{{ stats.incidentsResolus || 0 }}</strong>
+      <div class="card-content">
+        <span class="card-title">Résolus</span>
+        <span class="card-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 15% <small>ce mois-ci</small></span>
+      </div>
+    </article>
+  </section>
+
+  <ng-template #loadingTpl>
+    <div class="loading-state">
+      <app-loader [size]="48" label="Chargement des statistiques..."></app-loader>
+    </div>
+  </ng-template>
+
+  <section class="dashboard-charts" *ngIf="!loading" aria-label="Statistiques des tickets">
+    <article class="chart-panel priority-panel">
+      <h2>Tickets par priorité</h2>
+      <div class="donut-container">
+        <div class="donut-ring" [style.background]="priorityRing">
+          <div class="donut-center">
+            <strong>{{ stats.totalIncidents || 0 }}</strong>
+            <span>Total</span>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div *ngFor="let item of priorityItems" class="legend-item">
+            <i [style.background]="item.color" aria-hidden="true"></i>
+            <span class="legend-label">{{ item.label }}</span>
+            <b class="legend-value">{{ item.value }}</b>
+          </div>
+          <p class="empty-chart" *ngIf="!priorityItems.length">Aucune donnée de priorité.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="chart-panel evolution-panel">
+      <h2>Évolution des tickets (6 derniers mois)</h2>
+      <div class="line-chart-container" *ngIf="monthEntries.length; else noMonthlyData">
+        <div class="y-axis" aria-hidden="true"><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div>
+        <div class="chart-area">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="none" role="img" aria-label="Évolution mensuelle du nombre de tickets">
+            <defs>
+              <linearGradient id="ticketChartFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#315b96" stop-opacity=".25"></stop>
+                <stop offset="100%" stop-color="#315b96" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="0" x2="400" y2="0"></line>
+            <line x1="0" y1="50" x2="400" y2="50"></line>
+            <line x1="0" y1="100" x2="400" y2="100"></line>
+            <line x1="0" y1="150" x2="400" y2="150"></line>
+            <line x1="0" y1="200" x2="400" y2="200"></line>
+            <polygon [attr.points]="chartAreaPoints" fill="url(#ticketChartFill)"></polygon>
+            <polyline [attr.points]="chartLinePoints" fill="none" stroke="#315b96" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <circle *ngFor="let point of chartPoints" [attr.cx]="point.x" [attr.cy]="point.y" r="4" fill="#103373"></circle>
+          </svg>
+        </div>
+      </div>
+      <ng-template #noMonthlyData><p class="empty-chart">Aucune donnée mensuelle.</p></ng-template>
+      <div class="x-axis" *ngIf="monthEntries.length"><span *ngFor="let month of monthEntries">{{ month.label }}</span></div>
+    </article>
+
+    <article class="chart-panel applications-panel">
+      <h2>Applications les plus concernées</h2>
+      <div class="app-list" *ngIf="applicationItems.length; else noApplicationData">
+        <div *ngFor="let app of applicationItems" class="app-item">
+          <div class="app-header"><span>{{ app.label }}</span><b>{{ app.value }}</b></div>
+          <div class="app-bar-bg"><div class="app-bar-fill" [style.width.%]="app.width"></div></div>
+        </div>
+      </div>
+      <ng-template #noApplicationData><p class="empty-chart">Aucune donnée par application.</p></ng-template>
+    </article>
+  </section>
+
+  <app-stats-applications *ngIf="!loading"></app-stats-applications>
+</div>

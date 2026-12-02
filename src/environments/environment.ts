@@ -4,6 +4,9 @@
 
 export const environment = {
   production: false,
+  LOGIN_SIMPLE: true,
+  INCIDENT_API: 'http://localhost:8085/api',
+  LOCAL_DEV_MATRICULE: 'D001',
   PRINCIPAL: 'http://192.168.7.85:8080',
   FILE_STORAGE: "http://192.168.2.177:88/filestorage",
   GRH: 'http://192.168.2.242/grh',

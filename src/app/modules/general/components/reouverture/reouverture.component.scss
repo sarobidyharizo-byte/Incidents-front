@@ -1,0 +1,21 @@
+:host { display: block; }
+
+.reouverture { margin-top: 16px; padding: 16px; border: 1px solid #d4deec; border-radius: 8px; background: #f6f8fc; }
+.reouverture.reprise { border-color: #f0d58c; background: #fffaf0; }
+.reouverture h5 { margin: 0 0 8px; color: #103373; font-size: 18px; font-weight: 700; }
+.reouverture-texte { margin: 0 0 12px; color: #384b64; font-size: 13px; }
+
+.reouverture-succes { margin-bottom: 8px; padding: 9px 12px; border: 1px solid #b9dec7; border-radius: 6px; color: #287447; background: #edf8f0; font-size: 12px; }
+.reouverture-erreur { margin-bottom: 10px; padding: 9px 12px; border: 1px solid #e6b8b8; border-radius: 6px; color: #963737; background: #fff2f2; font-size: 12px; }
+
+.reouverture-bouton { padding: 9px 14px; border: 1px solid #103373; border-radius: 5px; color: #fff; background: #103373; font-size: 12px; font-weight: 700; }
+.reouverture-bouton:disabled { opacity: .55; cursor: default; }
+.reouverture-annuler { padding: 9px 14px; border: 1px solid #103373; border-radius: 5px; color: #103373; background: #fff; font-size: 12px; font-weight: 700; }
+
+.reouverture-form { display: flex; flex-direction: column; gap: 12px; }
+.reouverture-form label { display: flex; flex-direction: column; gap: 6px; margin: 0; color: #445a7a; font-size: 12px; font-weight: 700; }
+.reouverture-form b { color: #c04444; }
+.reouverture-form textarea,
+.reouverture-form input { width: 100%; padding: 9px 10px; border: 1px solid #d8dfeb; border-radius: 4px; color: #34445c; background: #fff; font: inherit; font-size: 13px; font-weight: 400; }
+.reouverture-form textarea { resize: vertical; }
+.reouverture-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

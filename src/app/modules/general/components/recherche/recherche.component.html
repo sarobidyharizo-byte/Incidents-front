@@ -1,0 +1,115 @@
+<div class="main-content">
+  <app-page-header
+    heading="Recherche d'incidents"
+    subtitle="Retrouvez un incident par son numéro, son statut, son application ou sa date"
+    searchLabel="Filtrer les résultats"
+    [loading]="loading"
+    [(searchQuery)]="searchQuery"
+    (refresh)="rechercher()"
+  ></app-page-header>
+
+  <form class="criteres" (ngSubmit)="rechercher()">
+    <div class="criteres-grille">
+      <label class="champ">
+        <span>N° d'incident</span>
+        <input name="numero" type="text" placeholder="Ex. INC-2026-0012" [(ngModel)]="critere.numero" />
+      </label>
+      <label class="champ">
+        <span>Statut</span>
+        <select name="codeStatut" [(ngModel)]="critere.codeStatut">
+          <option value="">Tous</option>
+          <option *ngFor="let statut of statuts" [value]="statut.codeStatut">{{ statut.libelle }}</option>
+        </select>
+      </label>
+      <label class="champ">
+        <span>Application</span>
+        <select name="idApplication" [(ngModel)]="critere.idApplication">
+          <option value="">Toutes</option>
+          <option *ngFor="let application of applications" [value]="application.idApplication">{{ application.nom }}</option>
+        </select>
+      </label>
+      <label class="champ">
+        <span>Service</span>
+        <select name="serviceCode" [(ngModel)]="critere.serviceCode">
+          <option value="">Tous</option>
+          <option *ngFor="let service of services" [value]="service.codeService">{{ service.libelle }}</option>
+        </select>
+      </label>
+      <label class="champ" *ngIf="peutFiltrerDeclarant">
+        <span>Matricule du déclarant</span>
+        <input name="declarantMatricule" type="text" [(ngModel)]="critere.declarantMatricule" />
+      </label>
+      <label class="champ">
+        <span>Créé à partir du</span>
+        <input name="dateDebut" type="date" [(ngModel)]="critere.dateDebut" />
+      </label>
+      <label class="champ">
+        <span>Créé jusqu'au</span>
+        <input name="dateFin" type="date" [(ngModel)]="critere.dateFin" />
+      </label>
+    </div>
+    <div class="criteres-actions">
+      <span class="criteres-info">{{ nbCriteres }} critère(s) renseigné(s)</span>
+      <div>
+        <button type="button" class="bouton-secondaire" (click)="effacer()">Effacer</button>
+        <button type="submit" class="bouton-principal" [disabled]="loading"><i class="bi bi-search" aria-hidden="true"></i> {{ loading ? 'Recherche...' : 'Rechercher' }}</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="api-error" *ngIf="errorMessage">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</span>
+    <button type="button" (click)="rechercher()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer</button>
+  </div>
+
+  <section class="table-panel">
+    <app-data-table
+      [columns]="columns"
+      [rows]="resultats"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      emptyMessage="Aucun incident ne correspond à ces critères."
+      (rowAction)="voir($event)"
+    >
+      <div dtToolbar class="ops-caption">
+        <ng-container *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Recherche en cours...</ng-container>
+        <ng-container *ngIf="!loading">Résultats</ng-container>
+        <span *ngIf="recherchee">{{ resultats.length }} incident(s)</span>
+      </div>
+    </app-data-table>
+  </section>
+</div>
+
+<!-- Détail d'un incident (lecture seule) -->
+<div class="dialog-layer" *ngIf="showDetail && incidentSelectionne" (click)="fermerDetail()">
+  <section class="incident-dialog" role="dialog" aria-modal="true" aria-label="Détail de l'incident" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">{{ incidentSelectionne.numeroIncident }}</span>
+        <h4>{{ incidentSelectionne.objet }}</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermerDetail()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="dialog-body">
+      <div class="detail-grid">
+        <div><span>Statut</span><strong>{{ incidentSelectionne.statut?.libelle || incidentSelectionne.statut?.codeStatut || '—' }}</strong></div>
+        <div><span>Priorité</span><strong>{{ incidentSelectionne.priorite?.libelle || '—' }}</strong></div>
+        <div><span>Application</span><strong>{{ incidentSelectionne.application?.nom || '—' }}</strong></div>
+        <div><span>Module</span><strong>{{ incidentSelectionne.module?.libelle || '—' }}</strong></div>
+        <div><span>Déclarant</span><strong>{{ incidentSelectionne.declarantMatricule || '—' }}</strong></div>
+        <div><span>Agent affecté</span><strong>{{ incidentSelectionne.agentTraitement || '—' }}</strong></div>
+        <div><span>Créé le</span><strong>{{ (incidentSelectionne.dateCreation | date: 'dd/MM/yyyy HH:mm') || '—' }}</strong></div>
+        <div><span>Résolu le</span><strong>{{ (incidentSelectionne.dateResolution | date: 'dd/MM/yyyy HH:mm') || '—' }}</strong></div>
+        <div class="detail-wide"><span>Description</span><p>{{ incidentSelectionne.description || '—' }}</p></div>
+      </div>
+
+      <app-solution-declarant [idIncident]="incidentSelectionne.idIncident" [incident]="incidentSelectionne"></app-solution-declarant>
+      <app-pieces-jointes [idIncident]="incidentSelectionne.idIncident"></app-pieces-jointes>
+      <app-commentaires [idIncident]="incidentSelectionne.idIncident" [peutCommenter]="false"></app-commentaires>
+    </div>
+    <footer class="dialog-footer">
+      <span class="required-note">Consultation seule : les actions se font depuis votre espace de travail.</span>
+      <div><button type="button" class="bouton-secondaire" (click)="fermerDetail()">Fermer</button></div>
+    </footer>
+  </section>
+</div>

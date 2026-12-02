@@ -1,0 +1,33 @@
+<section class="pieces">
+  <header class="pieces-head">
+    <h5>
+      <i class="bi bi-paperclip" aria-hidden="true"></i> Pièces jointes
+      <span class="pieces-nb" *ngIf="pieces.length">({{ pieces.length }})</span>
+    </h5>
+    <label class="pieces-ajout" *ngIf="peutAjouter" [class.inactif]="envoi">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ envoi ? 'Envoi...' : 'Ajouter un fichier' }}
+      <input type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="ajouter($event)" [disabled]="envoi" hidden />
+    </label>
+  </header>
+
+  <p class="pieces-info" *ngIf="chargement"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</p>
+  <div class="pieces-erreur" *ngIf="erreur"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erreur }}</div>
+  <div class="pieces-succes" *ngIf="succes"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ succes }}</div>
+  <p class="pieces-info" *ngIf="!chargement && !pieces.length">Aucune pièce jointe.</p>
+
+  <ul class="pieces-liste" *ngIf="pieces.length">
+    <li class="piece" *ngFor="let piece of pieces">
+      <i class="bi piece-icone" [ngClass]="icone(piece)" aria-hidden="true"></i>
+      <div class="piece-infos">
+        <strong>{{ piece.nomFichier }}</strong>
+        <span>{{ formaterTaille(piece.taille) }} · {{ piece.auteurMatricule }} · {{ piece.dateInsert | date: 'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+      <button type="button" class="piece-btn" title="Télécharger" aria-label="Télécharger" (click)="telecharger(piece)">
+        <i class="bi bi-download" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="piece-btn danger" *ngIf="peutSupprimer(piece)" title="Supprimer" aria-label="Supprimer" (click)="supprimer(piece)">
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+</section>

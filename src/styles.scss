@@ -9,6 +9,602 @@ body {
   font-family: Roboto, "Helvetica Neue", sans-serif;
   background-color: #ebecf1;
 }
+
+.main-panel app-incidents .main-content {
+  box-sizing: border-box;
+  margin-top: 90px;
+}
+
+.main-panel app-incidents .page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 238px;
+  align-items: center;
+  gap: 20px;
+  min-height: 148px;
+  margin-bottom: 14px;
+}
+
+.main-panel app-incidents .heading-title {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+  min-height: 148px;
+  border: 1px solid #b7c6dc;
+  background: #fff;
+}
+
+.main-panel app-incidents .heading-mark {
+  flex: 0 0 80px;
+  align-self: stretch;
+  width: auto;
+  background: #153873;
+}
+
+.main-panel app-incidents .heading-title h3 {
+  align-self: center;
+  margin: 0;
+  color: #153873;
+  font-size: 60px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.main-panel app-incidents .heading-search,
+.main-panel app-historique .heading-search,
+.main-panel app-operations .heading-search {
+  display: flex;
+  flex: 0 0 112px;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  margin: 0 32px 0 auto;
+  color: #fff;
+  background: #153873;
+  font-size: 48px;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.main-panel app-incidents .heading-search:hover,
+.main-panel app-historique .heading-search:hover,
+.main-panel app-operations .heading-search:hover {
+  background: #0e2f64;
+}
+
+.main-panel app-incidents .heading-search:focus-visible,
+.main-panel app-historique .heading-search:focus-visible,
+.main-panel app-operations .heading-search:focus-visible {
+  outline: 3px solid #7da5df;
+  outline-offset: 3px;
+}
+
+.main-panel app-incidents .table-panel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.main-panel app-incidents .new-incident-button {
+  box-sizing: border-box;
+  width: 238px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+
+.main-panel app-incidents .incident-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 238px;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 18px;
+}
+
+.main-panel app-incidents .tabs-bar {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.main-panel app-incidents .table-responsive {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.main-panel app-incidents .data-table {
+  width: 100%;
+  min-width: 720px;
+}
+
+.main-panel app-incidents .incident-search {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 46px;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #b8c9df;
+  border-radius: 8px;
+  margin: 0;
+  color: #7a8db0;
+  background: #fff;
+}
+
+.main-panel app-incidents .incident-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #26364e;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.main-panel app-incidents .incident-search input::placeholder {
+  color: #6d7d99;
+  font-weight: 500;
+}
+
+.main-panel app-incidents .incident-filter {
+  box-sizing: border-box;
+  width: 238px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #b8c9df;
+  border-radius: 8px;
+  color: #153873;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.main-panel app-historique .main-content {
+  box-sizing: border-box;
+  margin-top: 90px;
+}
+
+.main-panel app-historique .page-heading {
+  display: flex;
+  align-items: stretch;
+  min-height: 148px;
+  margin-bottom: 14px;
+}
+
+.main-panel app-historique .heading-title {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  gap: 14px;
+  min-width: 0;
+  min-height: 148px;
+  border: 1px solid #b7c6dc;
+  background: #fff;
+}
+
+.main-panel app-historique .heading-mark {
+  flex: 0 0 80px;
+  align-self: stretch;
+  width: auto;
+  background: #153873;
+}
+
+.main-panel app-historique .heading-title h3 {
+  align-self: center;
+  margin: 0;
+  color: #153873;
+  font-size: 60px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.main-panel app-operations .page-heading {
+  display: flex;
+  align-items: stretch;
+  min-height: 148px;
+  margin-bottom: 14px;
+}
+
+.main-panel app-operations .heading-title {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+  min-height: 148px;
+  border: 1px solid #b7c6dc;
+  background: #fff;
+}
+
+.main-panel app-operations .heading-mark {
+  flex: 0 0 80px;
+  align-self: stretch;
+  width: auto;
+  background: #153873;
+}
+
+.main-panel app-operations .heading-title h3 {
+  align-self: center;
+  margin: 0;
+  color: #153873;
+  font-size: 60px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.main-panel app-historique .incident-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 238px;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 18px;
+}
+
+.main-panel app-historique .incident-search {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 46px;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #b8c9df;
+  border-radius: 8px;
+  margin: 0;
+  color: #7a8db0;
+  background: #fff;
+}
+
+.main-panel app-historique .incident-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #26364e;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.main-panel app-historique .incident-search input::placeholder {
+  color: #6d7d99;
+  font-weight: 500;
+}
+
+.main-panel app-historique .incident-filter {
+  box-sizing: border-box;
+  width: 238px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #b8c9df;
+  border-radius: 8px;
+  color: #153873;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.main-panel app-historique .history-panel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.main-panel app-historique .table-responsive {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.main-panel app-historique .data-table {
+  width: 100%;
+  min-width: 900px;
+}
+
+.main-panel app-incidents .dialog-layer {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(16, 31, 54, 0.56);
+}
+
+.main-panel app-incidents .incident-dialog {
+  width: min(940px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border: 1px solid #b8c6da;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(13, 30, 56, 0.28);
+}
+
+.main-panel app-incidents .dialog-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid #dce3ed;
+  background: #f6f8fb;
+}
+
+.main-panel app-incidents .dialog-kicker {
+  color: #63748c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.main-panel app-incidents .dialog-header h4 {
+  margin: 4px 0 0;
+  color: #163c78;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.main-panel app-incidents .icon-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d4deea;
+  border-radius: 3px;
+  color: #53647b;
+  background: #fff;
+}
+
+.main-panel app-incidents .dialog-body {
+  padding: 18px 20px;
+}
+
+.main-panel app-incidents .form-grid,
+.main-panel app-incidents .detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.main-panel app-incidents .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #42536a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.main-panel app-incidents .field-wide,
+.main-panel app-incidents .detail-content .detail-description {
+  grid-column: 1 / -1;
+}
+
+.main-panel app-incidents .field b,
+.main-panel app-incidents .required-note b {
+  color: #c4424d;
+}
+
+.main-panel app-incidents .field input,
+.main-panel app-incidents .field select,
+.main-panel app-incidents .field textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e2;
+  border-radius: 3px;
+  color: #26364e;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.main-panel app-incidents .field textarea {
+  resize: vertical;
+}
+
+.main-panel app-incidents .field input:focus,
+.main-panel app-incidents .field select:focus,
+.main-panel app-incidents .field textarea:focus {
+  border-color: #3268aa;
+  outline: 2px solid rgba(50, 104, 170, 0.12);
+}
+
+.main-panel app-incidents .field input[readonly],
+.main-panel app-incidents .field select:disabled {
+  color: #65758a;
+  background: #f2f5f8;
+}
+
+.main-panel app-incidents .attachment-field input {
+  padding: 8px;
+}
+
+.main-panel app-incidents .attachment-field small {
+  color: #76869d;
+  font-size: 10px;
+}
+
+.main-panel app-incidents .reference-loading {
+  margin: 14px 0 0;
+  color: #69798f;
+  font-size: 11px;
+}
+
+.main-panel app-incidents .form-error {
+  margin-bottom: 14px;
+  padding: 9px 11px;
+  border: 1px solid #e8bec1;
+  border-radius: 3px;
+  color: #aa333c;
+  background: #fff0f0;
+  font-size: 12px;
+}
+
+.main-panel app-incidents .dialog-footer {
+  gap: 12px;
+  padding: 13px 20px;
+  border-top: 1px solid #dce3ed;
+  background: #f6f8fb;
+}
+
+.main-panel app-incidents .dialog-footer > div {
+  display: flex;
+  gap: 8px;
+}
+
+.main-panel app-incidents .required-note {
+  color: #758399;
+  font-size: 10px;
+}
+
+.main-panel app-incidents .secondary-button {
+  padding: 8px 13px;
+  border: 1px solid #c7d1df;
+  border-radius: 3px;
+  color: #485970;
+  background: #fff;
+  font-size: 12px;
+}
+
+.main-panel app-incidents .primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.main-panel app-incidents .detail-dialog {
+  width: min(620px, 100%);
+}
+
+.main-panel app-incidents .detail-content {
+  gap: 16px;
+  padding: 20px;
+}
+
+.main-panel app-incidents .detail-content > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.main-panel app-incidents .detail-content span {
+  color: #758399;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.main-panel app-incidents .detail-content strong {
+  color: #26364e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.main-panel app-incidents .detail-content .detail-description {
+  padding-top: 12px;
+  border-top: 1px solid #e3e9f1;
+}
+
+.main-panel app-incidents .detail-description p {
+  margin: 0;
+  color: #384b64;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .main-panel app-incidents .page-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .main-panel app-incidents .heading-title,
+  .main-panel app-historique .page-heading,
+  .main-panel app-historique .heading-title,
+  .main-panel app-operations .page-heading,
+  .main-panel app-operations .heading-title {
+    min-height: 96px;
+  }
+
+  .main-panel app-incidents .heading-mark,
+  .main-panel app-historique .heading-mark,
+  .main-panel app-operations .heading-mark {
+    flex-basis: 42px;
+  }
+
+  .main-panel app-incidents .heading-title h3,
+  .main-panel app-historique .heading-title h3,
+  .main-panel app-operations .heading-title h3 {
+    font-size: clamp(22px, 6vw, 36px);
+  }
+
+  .main-panel app-incidents .heading-search,
+  .main-panel app-historique .heading-search,
+  .main-panel app-operations .heading-search {
+    flex-basis: 64px;
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+    font-size: 28px;
+  }
+
+  .main-panel app-historique .incident-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main-panel app-historique .incident-filter {
+    width: 100%;
+  }
+
+}
+
+@media (max-width: 600px) {
+  .main-panel app-incidents .incident-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main-panel app-incidents .new-incident-button {
+    justify-self: end;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .main-panel app-incidents .incident-filter {
+    width: 100%;
+  }
+
+  .main-panel app-incidents .form-grid,
+  .main-panel app-incidents .detail-content {
+    grid-template-columns: 1fr;
+  }
+
+  .main-panel app-incidents .field-wide,
+  .main-panel app-incidents .detail-content .detail-description {
+    grid-column: auto;
+  }
+
+  .main-panel app-incidents .dialog-layer {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .main-panel app-incidents .incident-dialog {
+    max-height: calc(100vh - 24px);
+  }
+
+  .main-panel app-incidents .dialog-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .main-panel app-incidents .dialog-footer > div {
+    align-self: flex-end;
+  }
+}
+
 .cdk-overlay-container {
   z-index: 9999 !important;
 }
@@ -21,6 +617,491 @@ body {
 }
 .mat-progress-bar-fill::after {
   background-color: rgb(182, 182, 182);
+}
+
+.main-panel app-dashboard button,
+.main-panel app-incidents button,
+.main-panel app-historique button,
+.main-panel app-operations button,
+.main-panel app-documentation button {
+  font-family: inherit;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.main-panel app-dashboard .btn-primary,
+.main-panel app-incidents .primary-button,
+.main-panel app-incidents .new-incident-button,
+.main-panel app-operations .primary-button,
+.main-panel app-documentation .btn[class*="btn-cnaps-"],
+.main-panel app-data-table .treat-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border: 1px solid #103373;
+  border-radius: 999px;
+  color: #fff;
+  background: #103373;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.main-panel app-dashboard .btn-primary:hover,
+.main-panel app-incidents .primary-button:hover:not(:disabled),
+.main-panel app-incidents .new-incident-button:hover,
+.main-panel app-operations .primary-button:hover:not(:disabled),
+.main-panel app-documentation .btn[class*="btn-cnaps-"]:hover,
+.main-panel app-data-table .treat-button:hover {
+  border-color: #0c2a5e;
+  color: #fff;
+  background: #0c2a5e;
+}
+
+.main-panel app-dashboard .btn-outline-primary,
+.main-panel app-dashboard .btn-light,
+.main-panel app-incidents .secondary-button,
+.main-panel app-operations .secondary-button,
+.main-panel app-data-table .detail-button:not(.treat-button),
+.main-panel app-historique .btn-outline-primary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border: 1px solid #103373;
+  border-radius: 999px;
+  color: #103373;
+  background: #fff;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.main-panel app-dashboard .btn-outline-primary:hover:not(:disabled),
+.main-panel app-dashboard .btn-light:hover:not(:disabled),
+.main-panel app-incidents .secondary-button:hover:not(:disabled),
+.main-panel app-operations .secondary-button:hover:not(:disabled),
+.main-panel app-data-table .detail-button:not(.treat-button):hover:not(:disabled),
+.main-panel app-historique .btn-outline-primary:hover:not(:disabled) {
+  border-color: #103373;
+  color: #fff;
+  background: #103373;
+}
+
+.main-panel app-dashboard .btn-sm,
+.main-panel app-incidents .btn-sm,
+.main-panel app-historique .btn-sm,
+.main-panel app-operations .btn-sm,
+.main-panel app-documentation .btn-sm {
+  min-height: 38px;
+  padding: 8px 18px;
+  font-size: 13px;
+}
+
+.main-panel app-dashboard .btn:disabled,
+.main-panel app-incidents button:disabled,
+.main-panel app-operations button:disabled,
+.main-panel app-data-table button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.main-panel app-dashboard button:focus-visible,
+.main-panel app-incidents button:focus-visible,
+.main-panel app-historique button:focus-visible,
+.main-panel app-operations button:focus-visible,
+.main-panel app-documentation button:focus-visible,
+.main-panel app-data-table button:focus-visible {
+  outline: 3px solid rgba(16, 51, 115, 0.24);
+  outline-offset: 2px;
+}
+
+.main-panel app-dashboard .heading-search,
+.main-panel app-incidents .heading-search,
+.main-panel app-historique .heading-search,
+.main-panel app-operations .heading-search,
+.main-panel app-incidents .icon-close,
+.main-panel app-operations .icon-close,
+.main-panel app-dashboard .modal-close {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #103373;
+}
+
+.main-panel app-dashboard .heading-search:hover,
+.main-panel app-incidents .heading-search:hover,
+.main-panel app-historique .heading-search:hover,
+.main-panel app-operations .heading-search:hover,
+.main-panel app-incidents .icon-close:hover,
+.main-panel app-operations .icon-close:hover,
+.main-panel app-dashboard .modal-close:hover {
+  color: #fff;
+  background: #0c2a5e;
+}
+
+.main-panel app-incidents .icon-close,
+.main-panel app-operations .icon-close,
+.main-panel app-dashboard .modal-close {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  font-size: 16px;
+}
+
+.main-panel app-incidents .tab-button,
+.main-panel app-dashboard .detail-tabs .btn-link {
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.main-panel app-incidents .tab-button {
+  padding: 14px 18px 12px;
+}
+
+.main-panel app-incidents .tab-button.active {
+  color: #103373;
+  border-bottom-color: #103373;
+}
+
+.main-panel app-dashboard .detail-tabs .btn-link {
+  padding: 8px 10px;
+  color: #536884;
+}
+
+.main-panel app-dashboard .detail-tabs .btn-link.active {
+  color: #103373;
+}
+
+.main-panel app-data-table .detail-button {
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+.main-panel app-dashboard .icon-button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+.main-panel app-data-table .detail-button > .bi,
+.main-panel app-data-table .treat-button > .bi,
+.main-panel app-dashboard .btn-primary > .bi,
+.main-panel app-dashboard .btn-outline-primary > .bi,
+.main-panel app-dashboard .btn-light > .bi,
+.main-panel app-dashboard .ticket-link > .bi,
+.main-panel app-incidents .primary-button > .bi,
+.main-panel app-incidents .secondary-button > .bi,
+.main-panel app-incidents .new-incident-button > .bi,
+.main-panel app-incidents .btn-outline-primary > .bi,
+.main-panel app-historique .btn-outline-primary > .bi,
+.main-panel app-operations .primary-button > .bi,
+.main-panel app-operations .secondary-button > .bi,
+.main-panel app-operations .btn-outline-primary > .bi,
+.main-panel app-documentation button > .bi {
+  margin-right: 6px;
+}
+
+.main-panel app-data-table .pagination-controls button > .bi,
+.main-panel app-dashboard .icon-button > .bi,
+.main-panel app-dashboard .modal-close > .bi,
+.main-panel app-dashboard .heading-search > .bi,
+.main-panel app-dashboard .pagination-controls .btn > .bi,
+.main-panel app-incidents .icon-close > .bi,
+.main-panel app-incidents .heading-search > .bi,
+.main-panel app-historique .heading-search > .bi,
+.main-panel app-operations .icon-close > .bi,
+.main-panel app-operations .heading-search > .bi {
+  margin-right: 0;
+}
+
+.main-panel app-data-table .row-actions {
+  gap: 8px;
+}
+
+.main-panel app-data-table .pagination-controls button,
+.main-panel app-dashboard .pagination-controls .btn {
+  min-width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #c4d1e4;
+  border-radius: 999px;
+  color: #103373;
+  background: #fff;
+  font-size: 12px;
+}
+
+.main-panel app-data-table .pagination-controls button.active,
+.main-panel app-dashboard .pagination-controls .btn-primary {
+  border-color: #103373;
+  color: #fff;
+  background: #103373;
+}
+
+.main-panel app-data-table .pagination-controls button:hover:not(:disabled),
+.main-panel app-dashboard .pagination-controls .btn-outline-primary:hover:not(:disabled) {
+  border-color: #103373;
+  color: #fff;
+  background: #103373;
+}
+
+.main-panel app-incidents .dialog-layer,
+.main-panel app-operations .dialog-layer,
+.main-panel app-dashboard .ticket-modal-backdrop {
+  z-index: 3000;
+  background: rgba(16, 51, 115, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.main-panel app-operations .dialog-layer {
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.main-panel app-incidents .modal-top,
+.main-panel app-operations .modal-top {
+  z-index: 3010;
+}
+
+.main-panel app-incidents .table-panel,
+.main-panel app-operations .table-panel,
+.main-panel app-historique .history-panel {
+  border: 1px solid #d8e2f0;
+  border-radius: 10px;
+}
+
+.main-panel app-incidents .incident-dialog,
+.main-panel app-operations .incident-dialog,
+.main-panel app-dashboard .ticket-modal {
+  border: 1px solid #d4deec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(16, 35, 63, 0.24);
+}
+
+.main-panel app-operations .incident-dialog {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.main-panel app-operations .incident-dialog:not(.workflow-dialog):not(.history-dialog) {
+  width: min(940px, 100%);
+}
+
+.main-panel app-incidents .dialog-header,
+.main-panel app-operations .dialog-header,
+.main-panel app-dashboard .ticket-modal-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid #e2e9f3;
+  background: #f6f8fc;
+}
+
+.main-panel app-incidents .dialog-header h4,
+.main-panel app-operations .dialog-header h4,
+.main-panel app-dashboard .ticket-modal-header h2 {
+  color: #103373;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.main-panel app-incidents .dialog-kicker,
+.main-panel app-operations .dialog-kicker {
+  color: #637895;
+}
+
+.main-panel app-incidents .dialog-body,
+.main-panel app-operations .dialog-body,
+.main-panel app-dashboard .ticket-modal-body {
+  padding: 22px;
+}
+
+.main-panel app-incidents .dialog-footer,
+.main-panel app-operations .dialog-footer,
+.main-panel app-dashboard .ticket-modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid #e2e9f3;
+  background: #f6f8fc;
+}
+
+.main-panel app-operations .detail-grid {
+  gap: 16px;
+}
+
+.main-panel app-operations .detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.main-panel app-operations .detail-grid span {
+  color: #758399;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.main-panel app-operations .detail-grid strong {
+  color: #26364e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.main-panel app-operations .detail-grid .detail-wide {
+  padding-top: 12px;
+  border-top: 1px solid #e3e9f1;
+}
+
+.main-panel app-operations .detail-grid p {
+  margin: 0;
+  color: #384b64;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.main-panel app-incidents .field input,
+.main-panel app-incidents .field select,
+.main-panel app-incidents .field textarea,
+.main-panel app-operations .field input,
+.main-panel app-operations .field select,
+.main-panel app-operations .field textarea {
+  border-color: #c4d1e4;
+  border-radius: 7px;
+}
+
+.main-panel app-incidents .field input:focus,
+.main-panel app-incidents .field select:focus,
+.main-panel app-incidents .field textarea:focus,
+.main-panel app-operations .field input:focus,
+.main-panel app-operations .field select:focus,
+.main-panel app-operations .field textarea:focus {
+  border-color: #103373;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(16, 51, 115, 0.12);
+}
+
+.main-panel app-dashboard .ticket-modal-backdrop {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.main-panel app-dashboard .ticket-modal {
+  width: min(960px, 100%);
+  height: min(820px, calc(100vh - 48px));
+  max-height: calc(100vh - 48px);
+}
+
+.main-panel app-dashboard .ticket-facts,
+.main-panel app-dashboard .detail-description,
+.main-panel app-dashboard .detail-tab-content {
+  border-color: #dce5f1;
+  border-radius: 8px;
+}
+
+.main-panel app-dashboard .ticket-modal-badges .status-badge {
+  font-size: 11px;
+}
+
+.main-panel app-dashboard .tickets-table {
+  font-size: 12px;
+}
+
+.main-panel app-dashboard .tickets-table thead th {
+  background: #103373;
+}
+
+.main-panel app-documentation .table thead th,
+.main-panel app-documentation .table-bordered thead th {
+  padding: 12px 10px;
+  border-color: #d8e2f0;
+  color: #fff;
+  background: #103373;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.main-panel app-documentation .table tbody td {
+  padding: 10px;
+  border-color: #e8edf5;
+  color: #26364e;
+}
+
+.main-panel app-incidents .heading-mark,
+.main-panel app-historique .heading-mark,
+.main-panel app-operations .heading-mark {
+  background: #103373;
+}
+
+.main-panel app-incidents .heading-title h3,
+.main-panel app-historique .heading-title h3,
+.main-panel app-operations .heading-title h3 {
+  color: #103373;
+}
+
+.main-panel app-incidents .heading-search,
+.main-panel app-historique .heading-search,
+.main-panel app-operations .heading-search {
+  background: #103373;
+}
+
+.main-panel app-incidents .heading-search:hover,
+.main-panel app-historique .heading-search:hover,
+.main-panel app-operations .heading-search:hover {
+  background: #0c2a5e;
+}
+
+@media (max-width: 767px) {
+  .main-panel app-dashboard .ticket-modal-backdrop {
+    padding: 12px;
+  }
+
+  .main-panel app-dashboard .ticket-modal {
+    width: 100%;
+    height: calc(100vh - 24px);
+    max-height: calc(100vh - 24px);
+  }
+
+  .main-panel app-incidents .dialog-header,
+  .main-panel app-operations .dialog-header,
+  .main-panel app-dashboard .ticket-modal-header,
+  .main-panel app-incidents .dialog-body,
+  .main-panel app-operations .dialog-body,
+  .main-panel app-dashboard .ticket-modal-body,
+  .main-panel app-incidents .dialog-footer,
+  .main-panel app-operations .dialog-footer,
+  .main-panel app-dashboard .ticket-modal-footer {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-panel app-operations .dialog-layer {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .main-panel app-operations .incident-dialog {
+    max-height: calc(100vh - 24px);
+  }
 }
 .mat-progress-bar-buffer {
   background: rgb(34, 86, 163);

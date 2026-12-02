@@ -1,0 +1,83 @@
+<section class="stats-apps" aria-label="Incidents par application">
+  <header class="stats-apps-tete">
+    <div>
+      <h4><i class="bi bi-diagram-3" aria-hidden="true"></i> Incidents par application</h4>
+      <span>Taux de résolution = incidents résolus ou clôturés / total</span>
+    </div>
+    <button type="button" class="stats-apps-refresh" (click)="charger()" [disabled]="chargement" aria-label="Actualiser">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <p class="stats-apps-info" *ngIf="chargement"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</p>
+  <div class="stats-apps-erreur" *ngIf="erreur"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erreur }}</div>
+  <p class="stats-apps-info" *ngIf="!chargement && !lignes.length && !erreur">Aucune application.</p>
+
+  <div class="stats-apps-table" *ngIf="lignes.length">
+    <table>
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th class="num">Total</th>
+          <th class="num">Nouveaux</th>
+          <th class="num">En cours</th>
+          <th class="num">Résolus</th>
+          <th class="num">Clôturés</th>
+          <th class="num" title="Affectés, rattachés ou réouverts">Autres</th>
+          <th class="taux">Taux de résolution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let ligne of lignesPagees">
+          <td class="nom">{{ ligne.nom }}</td>
+          <td class="num"><strong>{{ ligne.total }}</strong></td>
+          <td class="num">{{ ligne.nouveaux }}</td>
+          <td class="num">{{ ligne.enCours }}</td>
+          <td class="num">{{ ligne.resolus }}</td>
+          <td class="num">{{ ligne.clotures }}</td>
+          <td class="num">{{ ligne.autres }}</td>
+          <td class="taux">
+            <span class="barre" *ngIf="ligne.total"><span [style.width.%]="ligne.taux"></span></span>
+            <span class="pct">{{ ligne.total ? ligne.taux + ' %' : '—' }}</span>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td class="nom">{{ totaux.nom }}</td>
+          <td class="num"><strong>{{ totaux.total }}</strong></td>
+          <td class="num">{{ totaux.nouveaux }}</td>
+          <td class="num">{{ totaux.enCours }}</td>
+          <td class="num">{{ totaux.resolus }}</td>
+          <td class="num">{{ totaux.clotures }}</td>
+          <td class="num">{{ totaux.autres }}</td>
+          <td class="taux"><span class="pct">{{ totaux.total ? totaux.taux + ' %' : '—' }}</span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <footer class="stats-apps-footer" *ngIf="lignes.length">
+    <nav class="stats-apps-pagination" aria-label="Pagination des incidents par application">
+      <button type="button" aria-label="Page précédente" [disabled]="currentPage === 1" (click)="setPage(currentPage - 1)">
+        <i class="bi bi-arrow-left-short" aria-hidden="true"></i>
+      </button>
+      <button
+        *ngFor="let page of pageNumbers"
+        type="button"
+        [class.active]="page === currentPage"
+        [attr.aria-current]="page === currentPage ? 'page' : null"
+        (click)="setPage(page)"
+      >{{ page }}</button>
+      <button type="button" aria-label="Page suivante" [disabled]="currentPage >= pageCount" (click)="setPage(currentPage + 1)">
+        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+      </button>
+    </nav>
+    <label class="stats-apps-page-size">Lignes par page:
+      <select aria-label="Nombre d'applications par page" (change)="changePageSize($any($event.target).value)">
+        <option [value]="5" [selected]="pageSize === 5">5</option>
+        <option [value]="10" [selected]="pageSize === 10">10</option>
+        <option [value]="25" [selected]="pageSize === 25">25</option>
+      </select>
+    </label>
+  </footer>
+</section>

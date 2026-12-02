@@ -1,0 +1,5 @@
+<div class="loader-wrap" [class.light]="variant === 'light'" role="status" aria-live="polite">
+  <span class="loader" [style.width.px]="size"></span>
+  <span class="loader-label" *ngIf="label">{{ label }}</span>
+  <span class="sr-only" *ngIf="!label">Chargement…</span>
+</div>

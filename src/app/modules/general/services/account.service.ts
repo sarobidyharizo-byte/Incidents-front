@@ -47,11 +47,23 @@ export class AccountService {
     return null;
   }
   getMatricule() {
+    if (!environment.production) {
+      const compteDemo = localStorage.getItem('demo_matricule');
+      if (compteDemo) {
+        return compteDemo;
+      }
+
+      const matriculeSimple = sessionStorage.getItem('matricule_simple');
+      if (matriculeSimple) {
+        return matriculeSimple;
+      }
+    }
+
     let session = sessionStorage.getItem('user');
     if (session != null) {
       return this.decodeUserInfo(session).matricule;
     }
-    return null;
+    return !environment.production ? environment.LOCAL_DEV_MATRICULE || null : null;
   }
   getUserInfoInToken() {
     let session = sessionStorage.getItem('user');

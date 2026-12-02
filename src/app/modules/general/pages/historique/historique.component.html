@@ -1,0 +1,37 @@
+<div class="main-content">
+  <app-page-header
+    heading="Historique"
+    subtitle="Suivi des modifications et des événements d'un incident"
+    searchLabel="Rechercher dans l'historique"
+    [loading]="loading"
+    [(searchQuery)]="searchQuery"
+    (refresh)="selectedIncidentId ? loadHistorique(selectedIncidentId) : loadIncidents()"
+  ></app-page-header>
+
+  <div class="api-error" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadIncidents()">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer
+    </button>
+  </div>
+
+  <section class="history-panel">
+    <app-data-table
+      [columns]="historiqueColumns"
+      [rows]="loading ? [] : historique"
+      [loading]="loading"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      emptyMessage="Aucun historique disponible pour l’incident sélectionné."
+    >
+      <app-filter-menu
+        dtToolbar
+        [options]="incidentFilters"
+        [value]="selectedIncidentId"
+        allLabel="Sélectionner un incident"
+        ariaLabel="Filtrer par incident"
+        (valueChange)="selectedIncidentId = $event; loadHistorique($event)"
+      ></app-filter-menu>
+    </app-data-table>
+  </section>
+</div>

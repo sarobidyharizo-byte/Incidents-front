@@ -8,6 +8,7 @@ import {
 } from '@angular/router';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +19,10 @@ export class AppGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): boolean {
+    if (!environment.production && environment.LOCAL_DEV_MATRICULE) {
+      return true;
+    }
+
     let data = sessionStorage.getItem('user');
     if (data != null) {
       //si session present=>poursuivre

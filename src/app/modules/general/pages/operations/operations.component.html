@@ -1,0 +1,376 @@
+<div class="main-content">
+  <app-page-header
+    [heading]="title"
+    [subtitle]="isSupervisor ? 'Suivi et traitement des incidents de votre périmètre' : 'Traitement des incidents qui vous sont affectés'"
+    searchLabel="Rechercher un incident"
+    [loading]="loading"
+    [(searchQuery)]="searchQuery"
+    (refresh)="loadWorkspace()"
+  ></app-page-header>
+
+<section class="ops-stats row" *ngIf="isSupervisor && stats" aria-label="Résumé des incidents">
+  <article class="col-12 col-sm-6 col-xl-4">
+    <div class="ops-stat ops-stat-total h-100">
+      <span class="ops-stat-icon"><i class="bi bi-ticket-detailed-fill" aria-hidden="true"></i></span>
+      <strong class="ops-stat-value">{{ stats.totalIncidents || 0 }}</strong>
+      <div class="ops-stat-content">
+        <span class="ops-stat-label">Total incidents</span>
+        <span class="ops-stat-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 12% <small>par rapport au mois dernier</small></span>
+      </div>
+    </div>
+  </article>
+  <article class="col-12 col-sm-6 col-xl-4">
+    <div class="ops-stat ops-stat-new h-100">
+      <span class="ops-stat-icon"><i class="bi bi-folder-fill" aria-hidden="true"></i></span>
+      <strong class="ops-stat-value">{{ stats.incidentsNouveaux || 0 }}</strong>
+      <div class="ops-stat-content">
+        <span class="ops-stat-label">Nouveaux</span>
+        <span class="ops-stat-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 5% <small>en attente de prise en charge</small></span>
+      </div>
+    </div>
+  </article>
+  <article class="col-12 col-sm-6 col-xl-4">
+    <div class="ops-stat ops-stat-progress h-100">
+      <span class="ops-stat-icon"><i class="bi bi-gear-fill" aria-hidden="true"></i></span>
+      <strong class="ops-stat-value">{{ stats.incidentsEnCours || 0 }}</strong>
+      <div class="ops-stat-content">
+        <span class="ops-stat-label">En cours</span>
+        <span class="ops-stat-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 8% <small>en traitement</small></span>
+      </div>
+    </div>
+  </article>
+  <article class="col-12 col-sm-6 col-xl-4">
+    <div class="ops-stat ops-stat-resolved h-100">
+      <span class="ops-stat-icon"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+      <strong class="ops-stat-value">{{ stats.incidentsResolus || 0 }}</strong>
+      <div class="ops-stat-content">
+        <span class="ops-stat-label">Résolus</span>
+        <span class="ops-stat-trend"><i class="bi bi-arrow-up" aria-hidden="true"></i> 15% <small>ce mois-ci</small></span>
+      </div>
+    </div>
+  </article>
+  <article class="col-12 col-sm-6 col-xl-4">
+    <div class="ops-stat ops-stat-closed h-100">
+      <span class="ops-stat-icon"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
+      <strong class="ops-stat-value">{{ stats.incidentsClotures || 0 }}</strong>
+      <div class="ops-stat-content">
+        <span class="ops-stat-label">Clôturés</span>
+        <span class="ops-stat-trend"><i class="bi bi-check2" aria-hidden="true"></i> <small>traitements terminés</small></span>
+      </div>
+    </div>
+  </article>
+  <article class="col-12 col-sm-6 col-xl-4">
+    <div class="ops-stat ops-stat-rate h-100">
+      <span class="ops-stat-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+      <strong class="ops-stat-value">{{ stats.tauxResolution || 0 }}%</strong>
+      <div class="ops-stat-content">
+        <span class="ops-stat-label">Taux de résolution</span>
+        <span class="ops-stat-trend"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> <small>performance globale</small></span>
+      </div>
+    </div>
+  </article>
+</section>
+
+  <div class="success-message" *ngIf="successMessage"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ successMessage }}</div>
+  <div class="api-error" *ngIf="errorMessage">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</span>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadWorkspace()">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer
+    </button>
+  </div>
+
+  <section class="table-panel">
+    <app-data-table
+      [columns]="columns"
+      [rows]="incidents"
+      [loading]="loading"
+      [filters]="statusFilters"
+      filterKey="statut.codeStatut"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      [(selectedFilter)]="selectedStatus"
+      [emptyMessage]="isSupervisor ? 'Aucun incident dans votre périmètre.' : 'Aucun incident ne vous est affecté.'"
+      (rowView)="openDetails($event)"
+      (rowTreat)="treatIncident($event)">
+
+      <div dtToolbar class="ops-caption">
+        <strong>{{ isSupervisor ? 'Incidents de votre périmètre' : 'Incidents qui vous sont affectés' }}</strong>
+        <span *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</span>
+      </div>
+
+      <app-filter-menu
+        dtToolbar
+        [options]="statusFilters"
+        [value]="selectedStatus"
+        allLabel="Tous les statuts"
+        ariaLabel="Filtrer par statut"
+        (valueChange)="selectedStatus = $event"
+      ></app-filter-menu>
+    </app-data-table>
+  </section>
+</div>
+
+<div class="dialog-layer" *ngIf="showDetail" (click)="showDetail = false">
+  <section class="incident-dialog detail-dialog" role="dialog" aria-modal="true" aria-labelledby="operation-detail-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div><span class="dialog-kicker">{{ selectedIncident?.numeroIncident }}</span><h4 id="operation-detail-title">Détail et traitement</h4></div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="showDetail = false"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+
+    <div class="dialog-body" *ngIf="selectedIncident">
+      <div class="detail-grid">
+        <div><span>Objet</span><strong>{{ selectedIncident.objet }}</strong></div>
+        <div><span>Statut</span><strong>{{ selectedIncident.statut?.libelle || getStatus(selectedIncident) }}</strong></div>
+        <div><span>Application</span><strong>{{ selectedIncident.application?.nom || '-' }}</strong></div>
+        <div><span>Priorité</span><strong>{{ selectedIncident.priorite?.libelle || '-' }}</strong></div>
+        <div><span>Déclarant</span><strong>{{ selectedIncident.declarantMatricule || '-' }}</strong></div>
+        <div><span>Agent affecté</span><strong>{{ selectedIncident.agentTraitement || '-' }}</strong></div>
+        <div *ngIf="selectedIncident.connaissance"><span>Fiche de connaissance</span><strong>{{ selectedIncident.connaissance.titre }}</strong></div>
+        <div *ngIf="selectedIncident.incidentParent"><span>Récurrence de</span><strong>{{ selectedIncident.incidentParent.numeroIncident }}</strong></div>
+        <div class="detail-wide"><span>Description</span><p>{{ selectedIncident.description }}</p></div>
+        <div class="detail-wide" *ngIf="selectedSolution">
+          <span>Résolution proposée</span><p>{{ selectedSolution.description }}</p>
+        </div>
+      </div>
+
+      <app-modification-incident
+          *ngIf="isSupervisor"
+          [incident]="selectedIncident"
+          (modifie)="selectedIncident = $event; loadWorkspace()"
+        ></app-modification-incident>
+
+      <div class="success-message" *ngIf="successMessage"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ successMessage }}</div>
+      <div class="detail-error" *ngIf="detailError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ detailError }}</div>
+
+      <div class="success-message" *ngIf="ficheCreee">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        Brouillon « {{ ficheCreee.titre }} » créé. Un responsable doit le relire puis l'activer dans la Base de connaissances.
+      </div>
+      <div class="detail-error" *ngIf="ficheErreur"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ ficheErreur }}</div>
+
+      <section class="suggestions-section" *ngIf="showSuggestions">
+        <header class="suggestions-head">
+          <h5><i class="bi bi-lightbulb" aria-hidden="true"></i> Solutions connues et incidents similaires</h5>
+          <button type="button" class="icon-close" aria-label="Masquer les suggestions" (click)="showSuggestions = false"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </header>
+        <p class="suggestions-info" *ngIf="loadingSuggestions"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Recherche en cours...</p>
+        <div class="detail-error" *ngIf="suggestionsError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ suggestionsError }}</div>
+        <p class="suggestions-info" *ngIf="!loadingSuggestions && !suggestionsError && !suggestions.length">Aucune fiche ni incident similaire trouvé pour cet incident.</p>
+        <article class="suggestion-card" *ngFor="let s of suggestions">
+          <div class="suggestion-top">
+            <span class="suggestion-type" [class.fiche]="s.type === 'CONNAISSANCE'">{{ s.type === 'CONNAISSANCE' ? 'Fiche de connaissance' : 'Incident similaire' }}</span>
+            <span class="suggestion-score">{{ s.similarite }} % de ressemblance</span>
+          </div>
+          <strong>{{ s.type === 'CONNAISSANCE' ? s.titreConnaissance : (s.numeroIncident + ' - ' + s.objet) }}</strong>
+          <p class="suggestion-texte" *ngIf="s.description">{{ s.description }}</p>
+          <p class="suggestion-solution" *ngIf="s.type === 'CONNAISSANCE' && s.recommandation"><span>Solution :</span> {{ s.recommandation }}</p>
+          <p class="suggestion-solution" *ngIf="s.type !== 'CONNAISSANCE' && s.descriptionSolution"><span>Solution appliquée :</span> {{ s.descriptionSolution }}</p>
+          <div class="suggestion-actions">
+            <button type="button" class="secondary-button" (click)="reprendreSolution(s)">
+              <i class="bi bi-clipboard-check" aria-hidden="true"></i> Utiliser cette solution
+            </button>
+            <button type="button" class="primary-button" *ngIf="s.type === 'CONNAISSANCE'" (click)="rattacherFiche(s)" [disabled]="saving || estDejaRattache(s)">
+              <i class="bi bi-link-45deg" aria-hidden="true"></i> {{ estDejaRattache(s) ? 'Déjà rattaché' : 'Rattacher à cette fiche' }}
+            </button>
+            <button type="button" class="primary-button" *ngIf="s.type !== 'CONNAISSANCE'" (click)="lierARecurrence(s)" [disabled]="saving || estDejaRattache(s)">
+              <i class="bi bi-diagram-2" aria-hidden="true"></i> {{ estDejaRattache(s) ? 'Déjà lié' : 'Lier comme récurrence' }}
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <app-pieces-jointes
+        [idIncident]="selectedIncident.idIncident"
+        [peutAjouter]="isActiveIncident()"
+        [peutSupprimerTout]="isSupervisor"
+      ></app-pieces-jointes>
+
+      <section class="comments-section">
+        <h5>Commentaires</h5>
+        <article class="comment-item" *ngFor="let comment of comments">
+          <div><strong>{{ comment.auteurMatricule }}</strong><time>{{ comment.dateCreation | date:'dd/MM/yyyy HH:mm' }}</time><span class="badge-interne" *ngIf="comment.interne === 'O'">Interne</span></div>
+          <p>{{ comment.texte }}</p>
+        </article>
+        <p class="empty-comments" *ngIf="!comments.length">Aucun commentaire pour cet incident.</p>
+      </section>
+    </div>
+
+    <footer class="dialog-footer detail-footer">
+      <button type="button" class="secondary-button" (click)="startAction('comment')">
+        <i class="bi bi-chat-left-text" aria-hidden="true"></i> Commenter
+      </button>
+
+      <div class="detail-footer-actions">
+        <div class="more-actions">
+          <button
+            type="button"
+            class="secondary-button more-actions-toggle"
+            aria-haspopup="true"
+            [attr.aria-expanded]="showMoreActions"
+            (click)="showMoreActions = !showMoreActions"
+          >
+            <i class="bi bi-three-dots" aria-hidden="true"></i> Autres actions
+          </button>
+          <div class="more-actions-menu" *ngIf="showMoreActions">
+            <button type="button" (click)="showMoreActions = false; openHistory()">
+              <i class="bi bi-clock-history" aria-hidden="true"></i> Historique
+            </button>
+            <button
+              type="button"
+              *ngIf="!isSupervisor && isActiveIncident()"
+              (click)="showMoreActions = false; chargerSuggestions()"
+              [disabled]="loadingSuggestions"
+            >
+              <i class="bi bi-lightbulb" aria-hidden="true"></i> Solutions connues
+            </button>
+            <button
+              type="button"
+              *ngIf="!isSupervisor && isActiveIncident() && selectedSolution"
+              (click)="showMoreActions = false; startAction('solution')"
+            >
+              <i class="bi bi-wrench" aria-hidden="true"></i> Modifier la solution
+            </button>
+            <button
+              type="button"
+              *ngIf="peutCreerFiche()"
+              (click)="showMoreActions = false; creerFicheDepuisIncident()"
+              [disabled]="saving"
+            >
+              <i class="bi bi-journal-plus" aria-hidden="true"></i> Créer une fiche de connaissance
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="isSupervisor && canAssign()"
+          (click)="startAction('assignment')"
+          [disabled]="saving"
+        >
+          <i class="bi bi-person-plus" aria-hidden="true"></i>
+          {{ selectedIncident.agentTraitement ? 'Réaffecter' : 'Affecter' }}
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="isSupervisor && !canAssign() && getStatus(selectedIncident) === 'RESOLU' && selectedSolution"
+          (click)="startAction('close')"
+        >
+          <i class="bi bi-lock" aria-hidden="true"></i> Valider et clôturer
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="canReopen()"
+          (click)="startAction('reopen')"
+        >
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Réouvrir
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="!isSupervisor && (getStatus(selectedIncident) === 'AFFECTE' || getStatus(selectedIncident) === 'REOUVERT')"
+          (click)="takeInCharge()"
+          [disabled]="saving"
+        >
+          <i class="bi bi-play-fill" aria-hidden="true"></i> Prendre en charge
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="!isSupervisor && isActiveIncident() && !canResolve()"
+          (click)="startAction('solution')"
+        >
+          <i class="bi bi-wrench" aria-hidden="true"></i>
+          {{ selectedSolution ? 'Modifier la solution' : 'Renseigner la solution' }}
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          *ngIf="canResolve()"
+          (click)="startAction('resolve')"
+        >
+          <i class="bi bi-check-lg" aria-hidden="true"></i> Proposer la résolution
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<div class="dialog-layer modal-top" *ngIf="showWorkflowModal" (click)="cancelAction()">
+  <section class="incident-dialog workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="workflow-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div><span class="dialog-kicker">{{ selectedIncident?.numeroIncident }}</span><h4 id="workflow-title">
+        {{ modalAction === 'assignment' ? 'Affecter l’incident' :
+           modalAction === 'solution' ? 'Renseigner la solution' :
+           modalAction === 'comment' ? 'Ajouter un commentaire' :
+           modalAction === 'reopen' ? 'Réouvrir l’incident' :
+           modalAction === 'close' ? 'Valider la résolution et clôturer' : 'Proposer la résolution' }}
+      </h4></div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="cancelAction()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <form #workflowForm="ngForm" (ngSubmit)="submitAction()">
+      <div class="dialog-body">
+        <div class="form-error" *ngIf="errorMessage"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</div>
+        <ng-container [ngSwitch]="modalAction">
+          <div class="form-grid" *ngSwitchCase="'assignment'">
+            <label class="field field-wide"><span>Agent support <b>*</b></span>
+              <select name="agentMatricule" required [(ngModel)]="assignmentForm.agentMatricule">
+                <option value="">Sélectionner un agent</option>
+                <option *ngFor="let agent of supportProfiles" [value]="agent.matricule">{{ agent.matricule }}</option>
+              </select>
+            </label>
+            <label class="field field-wide"><span>Motif d’affectation <b>*</b></span>
+              <textarea name="motif" rows="3" maxlength="500" required [(ngModel)]="assignmentForm.motif"></textarea>
+            </label>
+          </div>
+          <div class="form-grid" *ngSwitchCase="'solution'">
+            <label class="field field-wide"><span>Diagnostic</span><textarea name="diagnostic" rows="2" maxlength="2000" [(ngModel)]="solutionForm.diagnostic"></textarea></label>
+            <label class="field field-wide"><span>Action effectuée</span><textarea name="actionEffectuee" rows="2" maxlength="2000" [(ngModel)]="solutionForm.actionEffectuee"></textarea></label>
+            <label class="field field-wide"><span>Description de la solution <b>*</b></span><textarea name="solutionDescription" rows="3" maxlength="4000" required [(ngModel)]="solutionForm.description"></textarea></label>
+            <label class="field field-wide"><span>Résultat des tests</span><textarea name="resultatTest" rows="2" maxlength="2000" [(ngModel)]="solutionForm.resultatTest"></textarea></label>
+            <label class="field field-wide"><span>Commentaire technique</span><textarea name="commentaireTechnique" rows="2" maxlength="2000" [(ngModel)]="solutionForm.commentaireTechnique"></textarea></label>
+          </div>
+          <div class="form-grid" *ngSwitchCase="'comment'">
+            <label class="field field-wide"><span>Commentaire <b>*</b></span><textarea name="commentaire" rows="4" maxlength="2000" required [(ngModel)]="commentText" placeholder="Saisissez votre commentaire"></textarea></label>
+            <label class="check-interne">
+              <input type="checkbox" name="commentaireInterne" [(ngModel)]="commentaireInterne" />
+              Commentaire interne : visible uniquement par l'équipe support, pas par le déclarant
+            </label>
+          </div>
+          <div class="form-grid" *ngSwitchCase="'reopen'">
+            <label class="field field-wide"><span>Motif de réouverture <b>*</b></span><textarea name="motifReouverture" rows="2" maxlength="1000" required [(ngModel)]="reopenForm.motifReouverture"></textarea></label>
+            <label class="field"><span>Date de réapparition <b>*</b></span><input name="dateReapparition" type="datetime-local" required [(ngModel)]="reopenForm.dateReapparition" /></label>
+            <label class="field field-wide"><span>Description du nouveau problème</span><textarea name="descriptionNouveauProbleme" rows="3" maxlength="4000" [(ngModel)]="reopenForm.descriptionNouveauProbleme"></textarea></label>
+            <label class="field field-wide"><span>Commentaire</span><textarea name="reopenComment" rows="2" maxlength="2000" [(ngModel)]="reopenForm.commentaire"></textarea></label>
+          </div>
+          <p class="confirmation-text" *ngSwitchCase="'close'">La résolution a été enregistrée. Confirmez-vous la clôture de cet incident ?</p>
+          <p class="confirmation-text" *ngSwitchCase="'resolve'">La solution sera proposée au superviseur pour validation et clôture.</p>
+        </ng-container>
+      </div>
+      <footer class="dialog-footer">
+        <span class="required-note"><b>*</b> Champs obligatoires</span>
+        <div>
+          <button type="button" class="secondary-button" (click)="cancelAction()">
+            <i class="bi bi-x-circle" aria-hidden="true"></i> Annuler
+          </button>
+          <button type="submit" class="primary-button" [disabled]="saving || (modalAction !== 'close' && modalAction !== 'resolve' && workflowForm.invalid)">
+            <i class="bi" [ngClass]="saving ? 'bi-arrow-repeat' : 'bi-check-lg'" aria-hidden="true"></i>
+            {{ saving ? 'Enregistrement...' : 'Confirmer' }}
+          </button>
+        </div>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div class="dialog-layer modal-top" *ngIf="showHistory" (click)="showHistory = false">
+  <section class="incident-dialog history-dialog" role="dialog" aria-modal="true" aria-labelledby="history-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div><span class="dialog-kicker">{{ selectedIncident?.numeroIncident }}</span><h4 id="history-title">Historique des actions</h4></div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="showHistory = false"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <app-data-table [columns]="historyColumns" [rows]="history" [showTools]="false" emptyMessage="Aucune action historisée."></app-data-table>
+  </section>
+</div>

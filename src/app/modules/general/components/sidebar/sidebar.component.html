@@ -12,6 +12,9 @@
 <div [ngClass]="{ 'sidebar-wrapper': true, 'hide-sidebar': config?.hideSideBar }"
   style="background-color: #103373 !important">
   <ul class="nav">
+    <li *ngIf="profileError" class="nav-item">
+      <p style="padding: 12px; color: #fff; font-size: 0.8em">Profil utilisateur indisponible.</p>
+    </li>
     <li routerLinkActive="active" *ngFor="let menuItem of menuItems" class="{{ menuItem.class }} nav-item">
       <a [routerLink]="[menuItem.path]" style="font-weight: bold; font-size: 0.8em">
         <i class="now-ui-icons {{ menuItem.icon }}"></i>
@@ -19,4 +22,5 @@
       </a>
     </li>
   </ul>
+  <app-demo-switch></app-demo-switch>
 </div>

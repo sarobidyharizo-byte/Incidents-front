@@ -1,0 +1,269 @@
+<div class="main-content">
+  <app-page-header
+    heading="Tickets"
+    [loading]="loadingIncidents"
+    subtitle="Déclaration et suivi des incidents"
+    [(searchQuery)]="searchQuery"
+    (refresh)="loadIncidents()"
+  ></app-page-header>
+
+  <div class="page-actions">
+    <button type="button" class="create-btn" (click)="openModal()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvel incident
+    </button>
+  </div>
+
+  <div class="success-message" *ngIf="successMessage">
+    <i class="bi bi-check-circle" aria-hidden="true"></i> {{ successMessage }}
+  </div>
+  <div class="api-error" *ngIf="apiErrorMessage">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ apiErrorMessage }}</span>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="loadIncidents()">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer
+    </button>
+  </div>
+
+  <section class="table-panel">
+    <!-- Onglets écrits une seule fois, réutilisés dans les deux tableaux -->
+    <ng-template #viewTabs>
+      <div class="view-tabs" role="tablist" aria-label="Vues des incidents">
+        <button class="view-tab" type="button" role="tab" [attr.aria-selected]="activeTab === 'liste'" [class.active]="activeTab === 'liste'" (click)="selectTab('liste')">
+          <i class="bi bi-list-ul" aria-hidden="true"></i> Liste des incidents
+        </button>
+      </div>
+    </ng-template>
+
+    <app-data-table
+      *ngIf="activeTab === 'liste'"
+      [columns]="incidentColumns"
+      [rows]="incidents"
+      [loading]="loadingIncidents"
+      [filters]="statusFilters"
+      filterKey="statut.codeStatut"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      [(selectedFilter)]="selectedStatus"
+      emptyMessage="Aucun incident enregistré."
+      (rowView)="showIncidentDetails($event)"
+    >
+      <div dtToolbar><ng-container *ngTemplateOutlet="viewTabs"></ng-container></div>
+
+      <app-filter-menu
+        dtToolbar
+        [options]="statusFilters"
+        [value]="selectedStatus"
+        allLabel="Tous les statuts"
+        ariaLabel="Filtrer par statut"
+        (valueChange)="selectedStatus = $event"
+      ></app-filter-menu>
+    </app-data-table>
+  </section>
+</div>
+
+<div class="dialog-layer" *ngIf="showModal" (click)="closeModal()">
+  <section class="incident-dialog" role="dialog" aria-modal="true" aria-labelledby="incident-dialog-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">NOUVELLE DÉCLARATION</span>
+        <h4 id="incident-dialog-title">Créer un incident</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="closeModal()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+
+    <!-- Timeline -->
+    <div class="stepper">
+      <div class="step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+        <div class="step-circle">
+          <i class="bi bi-check-lg" *ngIf="currentStep > 1"></i>
+          <span *ngIf="currentStep <= 1">1</span>
+        </div>
+        <span class="step-label">Détails de l'incident</span>
+      </div>
+      <div class="step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+        <div class="step-circle">
+          <i class="bi bi-check-lg" *ngIf="currentStep > 2"></i>
+          <span *ngIf="currentStep <= 2">2</span>
+        </div>
+        <span class="step-label">Localisation</span>
+      </div>
+      <div class="step" [class.active]="currentStep === 3">
+        <div class="step-circle">
+          <span>3</span>
+        </div>
+        <span class="step-label">Classification</span>
+      </div>
+    </div>
+
+    <form #incidentForm="ngForm" (ngSubmit)="submitIncident()">
+      <div class="dialog-body">
+        <div class="form-error" *ngIf="errorMessage"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</div>
+        
+        <!-- ÉTAPE 1 : Objet, Date, Description -->
+        <div class="form-grid" *ngIf="currentStep === 1">
+          <label class="field field-wide" [class.invalid]="stepErrors.objet">
+            <span>Objet <b>*</b></span>
+            <input name="objet" type="text" maxlength="200" required [(ngModel)]="form.objet" placeholder="Résumez le problème rencontré" />
+            <small class="field-error" *ngIf="stepErrors.objet">{{ stepErrors.objet }}</small>
+          </label>
+          <label class="field" [class.invalid]="stepErrors.dateSurvenance">
+            <span>Date de survenance <b>*</b></span>
+            <input name="dateSurvenance" type="datetime-local" required [(ngModel)]="form.dateSurvenance" />
+            <small class="field-error" *ngIf="stepErrors.dateSurvenance">{{ stepErrors.dateSurvenance }}</small>
+          </label>
+          <label class="field field-wide" [class.invalid]="stepErrors.description">
+            <span>Description <b>*</b></span>
+            <textarea name="description" rows="4" maxlength="4000" required [(ngModel)]="form.description" placeholder="Décrivez les symptômes et les circonstances"></textarea>
+            <small class="field-error" *ngIf="stepErrors.description">{{ stepErrors.description }}</small>
+          </label>
+        </div>
+
+        <!-- ÉTAPE 2 : Application, Module, Section (Mode Recherche) -->
+        <div class="form-grid" *ngIf="currentStep === 2">
+          <label class="field" [class.invalid]="stepErrors.sectionSearch">
+            <span>Section <b>*</b></span>
+            <input name="sectionSearch" type="text" list="section-list" required [(ngModel)]="form.sectionSearch" placeholder="Rechercher une section..." />
+            <datalist id="section-list">
+              <option *ngFor="let section of sections" [value]="section.libelle_section || section.nom_section">{{ section.libelle_section || section.nom_section }}</option>
+            </datalist>
+            <small class="field-error" *ngIf="stepErrors.sectionSearch">{{ stepErrors.sectionSearch }}</small>
+          </label>
+          <label class="field" [class.invalid]="stepErrors.applicationSearch">
+            <span>Application <b>*</b></span>
+            <input
+              name="applicationSearch"
+              type="text"
+              list="app-list"
+              required
+              [ngModel]="form.applicationSearch"
+              (ngModelChange)="form.applicationSearch = $event; onApplicationSearchChange()"
+              placeholder="Rechercher une application..."
+            />
+            <datalist id="app-list">
+              <option *ngFor="let application of applications" [value]="application.nom">{{ application.nom }}</option>
+            </datalist>
+            <small class="field-error" *ngIf="stepErrors.applicationSearch">{{ stepErrors.applicationSearch }}</small>
+          </label>
+          <label class="field" [class.invalid]="stepErrors.moduleSearch">
+            <span>Module</span>
+            <input name="moduleSearch" type="text" list="module-list" [(ngModel)]="form.moduleSearch" placeholder="Rechercher un module..." />
+            <datalist id="module-list">
+              <option *ngFor="let module of modules" [value]="module.libelle">{{ module.libelle }}</option>
+            </datalist>
+            <small class="field-error" *ngIf="stepErrors.moduleSearch">{{ stepErrors.moduleSearch }}</small>
+          </label>
+        </div>
+
+        <!-- ÉTAPE 3 : Urgence, Priorité, Service + Upload -->
+        <div class="form-grid" *ngIf="currentStep === 3">
+          <label class="field" [class.invalid]="stepErrors.urgenceDeclarant">
+            <span>Urgence déclarée <b>*</b></span>
+            <select name="urgenceDeclarant" required [(ngModel)]="form.urgenceDeclarant">
+              <option value="B">Basse</option>
+              <option value="G">Grave</option>
+              <option value="M">Majeure</option>
+            </select>
+            <small class="field-error" *ngIf="stepErrors.urgenceDeclarant">{{ stepErrors.urgenceDeclarant }}</small>
+          </label>
+          <label class="field" [class.invalid]="stepErrors.prioriteSearch">
+            <span>Priorité <b>*</b></span>
+            <input name="prioriteSearch" type="text" list="priority-list" required [(ngModel)]="form.prioriteSearch" placeholder="Rechercher une priorité..." />
+            <datalist id="priority-list">
+              <option *ngFor="let priority of priorities" [value]="priority.libelle">{{ priority.libelle }}</option>
+            </datalist>
+            <small class="field-error" *ngIf="stepErrors.prioriteSearch">{{ stepErrors.prioriteSearch }}</small>
+          </label>
+          <label class="field" [class.invalid]="stepErrors.serviceSearch">
+            <span>Service déclarant <b>*</b></span>
+            <input name="serviceSearch" type="text" list="service-list" required [(ngModel)]="form.serviceSearch" placeholder="Rechercher un service..." />
+            <datalist id="service-list">
+              <option *ngFor="let service of services" [value]="service.libelle">{{ service.libelle }}</option>
+            </datalist>
+            <small class="field-error" *ngIf="stepErrors.serviceSearch">{{ stepErrors.serviceSearch }}</small>
+          </label>
+          <label class="field" [class.invalid]="stepErrors.declarantMatricule">
+            <span>Matricule déclarant <b>*</b></span>
+            <input name="declarantMatricule" type="text" required [(ngModel)]="form.declarantMatricule" [readonly]="!!accountService.getMatricule()" />
+            <small class="field-error" *ngIf="stepErrors.declarantMatricule">{{ stepErrors.declarantMatricule }}</small>
+          </label>
+          
+          <!-- Nouveau design de l'upload de fichier -->
+          <label class="field field-wide">
+            <span>Pièce jointe</span>
+            <div class="file-upload-zone">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <span *ngIf="!selectedFile">Déposez un fichier ou <b>parcourez</b> (JPG, PNG, PDF)</span>
+              <span *ngIf="selectedFile"><b>{{ selectedFile.name }}</b> sélectionné</span>
+              <input type="file" accept="image/jpeg,image/png,application/pdf" (change)="onFileSelected($event)" />
+            </div>
+          </label>
+        </div>
+
+        <p class="reference-loading" *ngIf="loadingReferences"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement des référentiels...</p>
+        <p class="form-error" *ngIf="referenceError">{{ referenceError }}</p>
+      </div>
+
+      <!-- Footer avec boutons de navigation -->
+      <footer class="dialog-footer">
+        <span class="required-note"><b>*</b> Champs obligatoires</span>
+        <div class="footer-actions">
+          <button type="button" class="secondary-button" (click)="previousStep()">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ currentStep > 1 ? 'Précédent' : 'Annuler' }}
+          </button>
+          
+          <button type="button" class="primary-button" *ngIf="currentStep < 3" (click)="nextStep()">
+            Suivant <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+          
+          <button type="submit" class="primary-button" *ngIf="currentStep === 3" [disabled]="saving || loadingReferences">
+            <i class="bi" [ngClass]="saving ? 'bi-arrow-repeat' : 'bi-check-lg'" aria-hidden="true"></i>
+            {{ saving ? 'Enregistrement...' : 'Créer l’incident' }}
+          </button>
+        </div>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div class="dialog-layer" *ngIf="showDetail" (click)="showDetail = false">
+  <section class="incident-dialog detail-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-dialog-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">{{ selectedIncident?.numeroIncident }}</span>
+        <h4 id="detail-dialog-title">Détail de l’incident</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="showDetail = false"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="detail-content" *ngIf="selectedIncident">
+      <div><span>Objet</span><strong>{{ selectedIncident.objet }}</strong></div>
+      <div><span>Application</span><strong>{{ selectedIncident.application?.nom || '-' }}</strong></div>
+      <div><span>Statut</span><strong>{{ selectedIncident.statut?.libelle || selectedIncident.statut?.codeStatut || '-' }}</strong></div>
+      <div><span>Priorité</span><strong>{{ selectedIncident.priorite?.libelle || '-' }}</strong></div>
+      <div><span>Date de survenance</span><strong>{{ selectedIncident.dateSurvenance | date: 'dd/MM/yyyy HH:mm' }}</strong></div>
+      <div><span>Déclarant</span><strong>{{ selectedIncident.declarantMatricule }}</strong></div>
+      <div class="detail-description"><span>Description</span><p>{{ selectedIncident.description }}</p></div>
+    </div>
+     <div class="dialog-body" *ngIf="selectedIncident">
+      <app-modification-incident
+        [incident]="selectedIncident"
+        (modifie)="selectedIncident = $event; loadIncidents()"
+      ></app-modification-incident>
+      <app-solution-declarant [idIncident]="selectedIncident.idIncident" [incident]="selectedIncident">
+      </app-solution-declarant>
+      <app-reouverture
+        [incident]="selectedIncident"
+        (reouvert)="selectedIncident = $event; loadIncidents()"
+      ></app-reouverture>
+      <app-pieces-jointes
+        [idIncident]="selectedIncident.idIncident"
+        [peutAjouter]="true"
+      ></app-pieces-jointes>
+      <app-commentaires [idIncident]="selectedIncident.idIncident">
+      </app-commentaires>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" class="primary-button" (click)="showDetail = false">
+        <i class="bi bi-x-circle" aria-hidden="true"></i> Fermer
+      </button>
+    </footer>
+  </section>
+</div>

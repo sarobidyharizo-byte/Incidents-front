@@ -1,0 +1,23 @@
+.main-content { padding: 18px 18px 24px; background: #eef3f8; }
+
+.history-panel { width: 100%; min-width: 0; }
+
+.api-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #e6b8b8;
+  border-radius: 8px;
+  color: #963737;
+  background: #fff2f2;
+  font-size: 12px;
+}
+
+.api-error button { flex: 0 0 auto; border: 0; color: #153873; background: transparent; font-weight: 700; }
+
+@media (max-width: 600px) {
+  .main-content { padding: 12px 12px 20px; }
+}

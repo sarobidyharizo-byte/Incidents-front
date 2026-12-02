@@ -1,0 +1,105 @@
+<section class="dt-card">
+  <div class="dt-toolbar"><ng-content select="[dtToolbar]"></ng-content></div>
+  <div class="dt-tools" *ngIf="showTools">
+    <label class="dt-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        [placeholder]="searchPlaceholder"
+        [attr.aria-label]="searchPlaceholder"
+        [value]="query"
+        (input)="query = $any($event.target).value; updateSearch()"
+      />
+    </label>
+    <app-filter-menu
+      *ngIf="filters.length"
+      [options]="filters"
+      [value]="selectedFilter"
+      allLabel="Tous"
+      ariaLabel="Filtrer"
+      (valueChange)="selectedFilter = $event; updateSearch()"
+    ></app-filter-menu>
+  </div>
+
+  <div class="dt-scroll">
+    <table class="dt-table">
+      <thead>
+        <tr>
+          <th class="dt-number-column">N°</th>
+          <th *ngFor="let column of columns" [class.dt-center]="isActionColumn(column)">{{ column.label }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of pageRows; let rowIndex = index">
+          <td class="dt-number-column">{{ (currentPage - 1) * pageSize + rowIndex + 1 }}</td>
+          <td *ngFor="let column of columns" [ngSwitch]="column.type" [class.dt-center]="isActionColumn(column)">
+
+            <ng-container *ngSwitchCase="'date'">{{ (getCellValue(row, column) | date: 'dd/MM/yyyy HH:mm') || '—' }}</ng-container>
+
+            <ng-container *ngSwitchCase="'status'" [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ row: row, column: column }"></ng-container>
+            <ng-container *ngSwitchCase="'priority'" [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ row: row, column: column }"></ng-container>
+            <ng-container *ngSwitchCase="'urgency'" [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ row: row, column: column }"></ng-container>
+
+            <button *ngSwitchCase="'action'" type="button" class="dt-link" (click)="rowAction.emit(row)">
+              {{ column.actionLabel || column.label }}
+            </button>
+
+            <button *ngSwitchCase="'view'" type="button" class="dt-icon-btn" aria-label="Voir le détail" title="Voir le détail" (click)="rowView.emit(row)">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+
+            <ng-container *ngSwitchCase="'actions'">
+              <button type="button" class="dt-icon-btn" aria-label="Voir" title="Voir" (click)="rowView.emit(row)">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="dt-icon-btn" aria-label="Traiter" title="Traiter" (click)="rowTreat.emit(row)">
+                <i class="bi bi-play-fill" aria-hidden="true"></i>
+              </button>
+            </ng-container>
+
+            <ng-container *ngSwitchDefault>{{ display(row, column) }}</ng-container>
+          </td>
+        </tr>
+        <tr class="dt-empty" *ngIf="!pageRows.length">
+        <td [attr.colspan]="columns.length + 1">
+          <app-loader *ngIf="loading; else emptyText" [size]="44" label="Chargement..."></app-loader>
+          <ng-template #emptyText>{{ emptyMessage }}</ng-template>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="dt-footer" *ngIf="filteredRows.length">
+    <nav class="dt-pager" aria-label="Pagination">
+      <button type="button" aria-label="Page précédente" [disabled]="currentPage === 1" (click)="setPage(currentPage - 1)">
+        <i class="bi bi-arrow-left-short" aria-hidden="true"></i>
+      </button>
+      <button
+        *ngFor="let page of pageNumbers"
+        type="button"
+        [class.active]="page === currentPage"
+        [attr.aria-current]="page === currentPage ? 'page' : null"
+        (click)="setPage(page)"
+      >{{ page }}</button>
+      <button type="button" aria-label="Page suivante" [disabled]="currentPage >= pageCount" (click)="setPage(currentPage + 1)">
+        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+      </button>
+    </nav>
+
+    <label class="dt-page-size">Lignes par page:
+      <select aria-label="Nombre de lignes par page" (change)="changePageSize($any($event.target).value)">
+        <option *ngFor="let size of pageSizeOptions" [value]="size" [selected]="size === pageSize">{{ size }}</option>
+      </select>
+    </label>
+  </footer>
+</section>
+
+<ng-template #badge let-row="row" let-column="column">
+  <span
+    *ngIf="getCellValue(row, column) != null; else noValue"
+    class="dt-badge"
+    [ngClass]="getBadgeClass(column, getCellValue(row, column))"
+  >{{ display(row, column) }}</span>
+  <ng-template #noValue>—</ng-template>
+</ng-template>

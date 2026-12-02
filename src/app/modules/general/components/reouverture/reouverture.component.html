@@ -1,0 +1,44 @@
+<!-- Incident clôturé : le déclarant peut signaler que le problème est revenu -->
+<section class="reouverture" *ngIf="peutSignaler || succes">
+  <h5><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Le problème est réapparu ?</h5>
+
+  <div class="reouverture-succes" *ngIf="succes"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ succes }}</div>
+
+  <ng-container *ngIf="peutSignaler && !succes">
+    <p class="reouverture-texte" *ngIf="!formulaireOuvert">
+      Cet incident est clôturé. Si le même problème est revenu, vous pouvez demander sa réouverture : le support sera prévenu.
+    </p>
+    <button type="button" class="reouverture-bouton" *ngIf="!formulaireOuvert" (click)="ouvrir()">
+      <i class="bi bi-flag" aria-hidden="true"></i> Signaler une réapparition
+    </button>
+
+    <form class="reouverture-form" *ngIf="formulaireOuvert" (ngSubmit)="envoyer()">
+      <div class="reouverture-erreur" *ngIf="erreur"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erreur }}</div>
+      <label>
+        <span>Pourquoi demandez-vous la réouverture ? <b>*</b></span>
+        <textarea name="motifReouverture" rows="2" maxlength="1000" [(ngModel)]="form.motifReouverture" placeholder="Ex. : l'erreur est revenue après la mise à jour"></textarea>
+      </label>
+      <label>
+        <span>Date de réapparition <b>*</b></span>
+        <input name="dateReapparition" type="datetime-local" [(ngModel)]="form.dateReapparition" />
+      </label>
+      <label>
+        <span>Décrivez ce que vous constatez maintenant</span>
+        <textarea name="descriptionNouveauProbleme" rows="3" maxlength="4000" [(ngModel)]="form.descriptionNouveauProbleme"></textarea>
+      </label>
+      <div class="reouverture-actions">
+        <button type="button" class="reouverture-annuler" (click)="annuler()">Annuler</button>
+        <button type="submit" class="reouverture-bouton" [disabled]="envoi">{{ envoi ? 'Envoi...' : 'Envoyer la demande' }}</button>
+      </div>
+    </form>
+  </ng-container>
+</section>
+
+<!-- Incident réouvert : information -->
+<section class="reouverture reprise" *ngIf="repriseEnCours && !succes">
+  <h5><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Réouverture enregistrée</h5>
+  <p class="reouverture-texte">
+    Votre demande a été prise en compte{{ incident?.motifReouverture ? ' (« ' + incident.motifReouverture + ' »)' : '' }}.
+    Le support reprend le traitement de cet incident.
+  </p>
+</section>

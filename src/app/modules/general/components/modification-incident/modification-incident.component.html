@@ -1,0 +1,78 @@
+<div class="modif" *ngIf="autorise || succes">
+  <p class="modif-info" *ngIf="autorise && profil === 'D'">
+    Cet incident n’a pas encore été pris en charge : vous pouvez encore le modifier.
+  </p>
+  <button type="button" class="modif-bouton" *ngIf="autorise" (click)="ouvrir()">
+    <i class="bi bi-pencil-square" aria-hidden="true"></i> Modifier l’incident
+  </button>
+  <span class="modif-succes" *ngIf="succes"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ succes }}</span>
+</div>
+
+<!-- Formulaire de modification -->
+<div class="dialog-layer" *ngIf="ouvert" (click)="fermer()">
+  <form class="dialog" role="dialog" aria-modal="true" (ngSubmit)="enregistrer()" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">{{ incident?.numeroIncident }}</span>
+        <h4>Modifier l’incident</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermer()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+
+    <div class="dialog-body">
+      <p class="info" *ngIf="chargement"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement des listes...</p>
+      <div class="form-error" *ngIf="erreur"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erreur }}</div>
+
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Objet <b>*</b></span>
+          <input name="objet" type="text" maxlength="200" [(ngModel)]="form.objet" />
+        </label>
+        <label class="field field-wide">
+          <span>Description <b>*</b></span>
+          <textarea name="description" rows="4" [(ngModel)]="form.description"></textarea>
+        </label>
+        <label class="field">
+          <span>Date de survenance <b>*</b></span>
+          <input name="dateSurvenance" type="datetime-local" [(ngModel)]="form.dateSurvenance" />
+        </label>
+        <label class="field">
+          <span>Priorité <b>*</b></span>
+          <select name="idPriorite" [(ngModel)]="form.idPriorite">
+            <option value="" disabled>Choisir</option>
+            <option *ngFor="let priorite of priorites" [value]="priorite.idPriorite">{{ priorite.libelle }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Application <b>*</b></span>
+          <select name="idApplication" [(ngModel)]="form.idApplication" (ngModelChange)="surChangementApplication()">
+            <option value="" disabled>Choisir</option>
+            <option *ngFor="let application of applications" [value]="application.idApplication">{{ application.nom }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Module</span>
+          <select name="idModule" [(ngModel)]="form.idModule">
+            <option value="">Choisir</option>
+            <option *ngFor="let module of modules" [value]="module.idModule">{{ module.libelle }}</option>
+          </select>
+        </label>
+        <label class="field field-wide">
+          <span>Section <b>*</b></span>
+          <select name="idSection" [(ngModel)]="form.idSection">
+            <option value="" disabled>Choisir</option>
+            <option *ngFor="let section of sections" [value]="section.idSection">{{ section.libelle_section || section.nom_section }}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <footer class="dialog-footer">
+      <span class="required-note"><b>*</b> Champs obligatoires · seuls les champs modifiés sont enregistrés</span>
+      <div>
+        <button type="button" class="secondary-button" (click)="fermer()">Annuler</button>
+        <button type="submit" class="primary-button" [disabled]="envoi || chargement">{{ envoi ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </footer>
+  </form>
+</div>

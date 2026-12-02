@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ElementRef, OnDestroy, ChangeDetectorRef, Input } from '@angular/core';
 // import { ROUTES } from '../sidebar/sidebar.component';
 import {
   Location,
@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
 import { NavItem } from '../../model/nav-item';
 import { StateService } from '../../services/state.service';
 import { environment } from 'src/environments/environment';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 // import { JSONResponse } from 'src/app/modules/recouvrement/model/JSONResponse';
 
 @Component({
@@ -23,11 +23,12 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   location: Location;
-  mobile_menu_visible: any = 0;
-  private toggleButton: any;
+  private toggleButton: HTMLElement | null = null;
+  private closeLayer: HTMLElement | null = null;
   private sidebarVisible: boolean;
   public isCollapsed = true;
   private userSubscription: Subscription | null = null;
+  private routerEventsSubscription: Subscription | null = null;
   subsState: Subscription = new Subscription();
   items: NavItem[] = [];
   user: User | null = null;
@@ -51,26 +52,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.location = location;
     this.sidebarVisible = false;
   }
-  config: any;
+  @Input() config: any = null;
+
   ngOnDestroy(): void {
     this.userSubscription?.unsubscribe();
+    this.routerEventsSubscription?.unsubscribe();
     this.subsState.unsubscribe();
+    this.removeCloseLayer();
     if (this.es != null) {
       this.es.close();
     }
   }
   ngOnInit() {
-    const headers = new HttpHeaders()
-      .set('Cache-Control', 'no-cache')
-      .set('Pragma', 'no-cache');
-
-    this.httpClient
-      .get<any>('/assets/config.json', { headers })
-      .subscribe((config) => {
-        this.config = config;
-        this.ref.detectChanges()
-        this.initSideBar()
-      });
+    this.initSideBar();
     this.subsState = this.state.nav.subscribe((res) => {
       this.items = res as NavItem[];
     });
@@ -87,16 +81,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   }
   initSideBar() {
-    const navbar: HTMLElement = this.element.nativeElement;
-    const test = navbar.getElementsByClassName('navbar-toggler');
-    this.toggleButton = test[0];
-    this.router.events.subscribe((event) => {
+    this.toggleButton = this.element.nativeElement.querySelector('.navbar-toggler');
+    this.routerEventsSubscription = this.router.events.subscribe(() => {
       this.sidebarClose();
-      var $layer: any = document.getElementsByClassName('close-layer')[0];
-      if ($layer) {
-        $layer.remove();
-        this.mobile_menu_visible = 0;
-      }
     });
   }
   navigate(lienApp: any) {
@@ -165,78 +152,44 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   sidebarOpen() {
-    const toggleButton = this.toggleButton;
-
+    if (this.sidebarVisible) {
+      return;
+    }
     const html = document.getElementsByTagName('html')[0];
-
-    setTimeout(function () {
-      toggleButton.classList.add('toggled');
-    }, 500);
-
+    this.toggleButton?.classList.add('toggled');
     html.classList.add('nav-open');
-
     this.sidebarVisible = true;
+
+    this.closeLayer = document.createElement('div');
+    this.closeLayer.className = 'close-layer';
+    this.closeLayer.style.position = 'fixed';
+    this.closeLayer.style.top = '0';
+    this.closeLayer.style.right = '0';
+    this.closeLayer.style.bottom = '0';
+    this.closeLayer.style.left = '260px';
+    this.closeLayer.style.zIndex = '1031';
+    this.closeLayer.addEventListener('click', () => this.sidebarClose());
+    document.body.appendChild(this.closeLayer);
   }
+
   sidebarClose() {
     const html = document.getElementsByTagName('html')[0];
-    this.toggleButton.classList.remove('toggled');
+    this.toggleButton?.classList.remove('toggled');
     this.sidebarVisible = false;
     html.classList.remove('nav-open');
+    this.removeCloseLayer();
   }
-  sidebarToggle() {
-    var $toggle = document.getElementsByClassName('navbar-toggler')[0];
 
-    if (this.sidebarVisible === false) {
+  sidebarToggle() {
+    if (!this.sidebarVisible) {
       this.sidebarOpen();
     } else {
       this.sidebarClose();
     }
-    const html = document.getElementsByTagName('html')[0];
+  }
 
-    if (this.mobile_menu_visible == 1) {
-      html.classList.remove('nav-open');
-      var $layer: any = document.getElementsByClassName('close-layer')[0];
-      if ($layer) {
-        $layer.remove();
-      }
-      setTimeout(function () {
-        $toggle.classList.remove('toggled');
-      }, 400);
-
-      this.mobile_menu_visible = 0;
-    } else {
-      setTimeout(function () {
-        $toggle.classList.add('toggled');
-      }, 430);
-
-      var $layer: any = document.createElement('div');
-      $layer.setAttribute('class', 'close-layer');
-
-      if (html.querySelectorAll('.main-panel')) {
-        document.getElementsByClassName('main-panel')[0].appendChild($layer);
-      } else if (html.classList.contains('off-canvas-sidebar')) {
-        document
-          .getElementsByClassName('wrapper-full-page')[0]
-          .appendChild($layer);
-      }
-
-      setTimeout(function () {
-        $layer.classList.add('visible');
-      }, 100);
-      let mobile_menu_visible = this.mobile_menu_visible;
-      $layer.onclick = function () {
-        //asign a function
-        html.classList.remove('nav-open');
-        mobile_menu_visible = 0;
-        $layer.classList.remove('visible');
-        setTimeout(function () {
-          $layer.remove();
-          $toggle.classList.remove('toggled');
-        }, 400);
-      }.bind(this);
-
-      html.classList.add('nav-open');
-      this.mobile_menu_visible = 1;
-    }
+  private removeCloseLayer(): void {
+    this.closeLayer?.remove();
+    this.closeLayer = null;
   }
 }

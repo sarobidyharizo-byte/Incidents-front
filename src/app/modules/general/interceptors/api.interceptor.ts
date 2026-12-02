@@ -31,18 +31,21 @@ export class ApiInterceptor implements HttpInterceptor, OnDestroy {
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     if (!request.url.includes('access-token')) {
-      request = request.clone({
-        headers: request.headers
-          .set('Authorization', `Bearer ${this.account.getToken()}`)
-          .set('utilisateur', this.user ? this.user.matricule : ''),
-      });
+      let headers = request.headers.set(
+        'utilisateur',
+        this.account.getMatricule() || (this.user ? this.user.matricule : '')
+      );
+      const token = this.account.getToken();
+      if (token) {
+        headers = headers.set('Authorization', `Bearer ${token}`);
+      }
+      request = request.clone({ headers });
       return next.handle(request).pipe<any>(
         catchError((err: HttpErrorResponse) => {
           if (err.status === 401) {
             this.account.logout();
-            return throwError(err);
           }
-          return next.handle(request);
+          return throwError(err);
         })
       );
     } else {

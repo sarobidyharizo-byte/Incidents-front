@@ -1,0 +1,86 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-left: auto;
+  z-index: 5;
+}
+
+.filter-control {
+  position: relative;
+}
+
+.filter-toggle {
+  display: inline-grid;
+  width: 44px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #153873;
+  border-radius: 8px;
+  color: #153873;
+  background: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.filter-toggle:hover {
+  border-color: #153873;
+  color: #fff;
+  background: #153873;
+}
+
+.filter-toggle:focus-visible,
+.filter-option:focus-visible {
+  outline: 3px solid rgba(49, 91, 150, .3);
+  outline-offset: 2px;
+}
+
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  width: max-content;
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 32px));
+  max-height: min(320px, calc(100vh - 100px));
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #d4deec;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(16, 35, 63, .2);
+}
+
+.filter-panel[hidden] {
+  display: none;
+}
+
+.filter-panel p {
+  margin: 2px 8px 6px;
+  color: #758399;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.filter-option {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 5px;
+  color: #26364e;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-option:hover,
+.filter-option.selected {
+  color: #103373;
+  background: #edf3fc;
+}

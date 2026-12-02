@@ -1,0 +1,32 @@
+<section class="solution">
+  <h5><i class="bi bi-check2-square" aria-hidden="true"></i> Solution</h5>
+
+  <p class="solution-info" *ngIf="chargement"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</p>
+  <div class="solution-erreur" *ngIf="erreur"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ erreur }}</div>
+
+  <!-- 1. Solution apportée par l'agent support -->
+  <ng-container *ngIf="!chargement && solutionVisible">
+    <div class="solution-etat">
+      <span class="solution-badge valide">{{ incident?.statut?.codeStatut === 'CLOTURE' ? 'Incident clôturé' : 'Incident résolu' }}</span>
+      <span class="solution-meta">par {{ solution.agentMatricule }} · {{ solution.dateCreation | date: 'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+    <div class="solution-bloc" *ngIf="solution.description"><span>Solution apportée</span><p>{{ solution.description }}</p></div>
+    <div class="solution-bloc" *ngIf="solution.actionEffectuee"><span>Action effectuée</span><p>{{ solution.actionEffectuee }}</p></div>
+    <div class="solution-bloc" *ngIf="solution.resultatTest"><span>Résultat du test</span><p>{{ solution.resultatTest }}</p></div>
+  </ng-container>
+
+  <!-- 2. Pas de solution propre, mais l'incident est rattaché à une solution connue -->
+  <ng-container *ngIf="!chargement && !solutionVisible && ficheRattachee">
+    <div class="solution-etat">
+      <span class="solution-badge fiche">Solution connue</span>
+      <span class="solution-meta">{{ ficheRattachee.titre }}</span>
+    </div>
+    <p class="solution-info">Votre incident correspond à un problème déjà rencontré. Voici la solution recommandée par le support :</p>
+    <div class="solution-bloc"><span>Solution recommandée</span><p>{{ ficheRattachee.solution }}</p></div>
+  </ng-container>
+
+  <!-- 3. Rien pour l'instant -->
+  <p class="solution-info" *ngIf="!chargement && !erreur && !solutionVisible && !ficheRattachee">
+    Aucune solution n'a encore été proposée. Vous serez prévenu dès que le support aura traité votre incident.
+  </p>
+</section>

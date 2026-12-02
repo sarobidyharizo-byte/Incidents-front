@@ -1,0 +1,41 @@
+<header class="ph">
+  <div class="ph-title">
+    <span class="ph-mark" aria-hidden="true"></span>
+    <div>
+      <h1>{{ heading }}</h1>
+      <p *ngIf="subtitle">{{ subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="ph-actions" *ngIf="searchable || refreshable || actionLabel">
+  <button *ngIf="actionLabel" type="button" class="ph-action" (click)="actionClick.emit()">
+    <i class="bi" [ngClass]="actionIcon" aria-hidden="true"></i>
+    <span>{{ actionLabel }}</span>
+    </button>
+  </div>
+
+  <div class="ph-actions" *ngIf="searchable || refreshable">
+    <label class="search-expand" *ngIf="searchable" [class.has-value]="searchQuery">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        placeholder="Rechercher"
+        [value]="searchQuery"
+        [attr.aria-label]="searchLabel"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </label>
+
+    <button
+      *ngIf="refreshable"
+      type="button"
+      class="refresh-expand"
+      [class.is-loading]="loading"
+      aria-label="Actualiser"
+      (click)="refresh.emit()"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+      <span>Actualiser</span>
+    </button>
+  </div>
+</header>

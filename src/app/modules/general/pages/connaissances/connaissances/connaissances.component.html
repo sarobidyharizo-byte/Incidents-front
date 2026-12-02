@@ -1,0 +1,137 @@
+<div class="main-content">
+  <app-page-header
+    heading="Base de connaissances"
+    subtitle="Solutions connues, réutilisables pour résoudre plus vite les incidents"
+    searchLabel="Rechercher une fiche"
+    [loading]="loading"
+    [(searchQuery)]="searchQuery"
+    (refresh)="charger()"
+  ></app-page-header>
+
+  <div class="success-message" *ngIf="successMessage"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ successMessage }}</div>
+  <div class="api-error" *ngIf="errorMessage">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</span>
+    <button type="button" (click)="charger()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer</button>
+  </div>
+
+  <div class="filter-actions">
+    <nav class="onglets" aria-label="Filtrer les fiches">
+      <button type="button" class="onglet" [class.actif]="onglet === 'toutes'" (click)="choisirOnglet('toutes')">Toutes ({{ fiches.length }})</button>
+      <button type="button" class="onglet" [class.actif]="onglet === 'actives'" (click)="choisirOnglet('actives')">Actives ({{ nbActives }})</button>
+      <button type="button" class="onglet" [class.actif]="onglet === 'attente'" (click)="choisirOnglet('attente')">En attente ({{ nbAttente }})</button>
+    </nav>
+    <button type="button" class="create-btn" (click)="ouvrirFormulaire()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle fiche
+    </button>
+  </div>
+
+  <section class="table-panel">
+    <app-data-table
+      [columns]="columns"
+      [rows]="lignes"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      emptyMessage="Aucune fiche de connaissance."
+      (rowAction)="voir($event)"
+    >
+      <div dtToolbar class="ops-caption">
+        <ng-container *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</ng-container>
+        <ng-container *ngIf="!loading">Fiches de connaissance</ng-container>
+        <span>{{ lignes.length }} fiche(s)</span>
+      </div>
+    </app-data-table>
+  </section>
+</div>
+
+<!-- Détail d'une fiche -->
+<div class="dialog-layer" *ngIf="showDetail && ficheSelectionnee" (click)="fermerDetail()">
+  <section class="incident-dialog" role="dialog" aria-modal="true" aria-label="Détail de la fiche" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">{{ ficheSelectionnee.idConnaissance }}</span>
+        <h4>{{ ficheSelectionnee.titre }}</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermerDetail()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="dialog-body">
+      <div class="detail-grid">
+        <div><span>Application</span><strong>{{ ficheSelectionnee.application?.nom || '—' }}</strong></div>
+        <div><span>État</span><strong>{{ ficheSelectionnee.actif === 'O' ? 'Active' : 'En attente de validation' }}</strong></div>
+        <div class="detail-wide"><span>Problème</span><p>{{ ficheSelectionnee.probleme || '—' }}</p></div>
+        <div class="detail-wide"><span>Cause</span><p>{{ ficheSelectionnee.cause || '—' }}</p></div>
+        <div class="detail-wide"><span>Solution</span><p>{{ ficheSelectionnee.solution || '—' }}</p></div>
+        <div class="detail-wide"><span>Mots-clés</span><p>{{ ficheSelectionnee.motsCles || '—' }}</p></div>
+        <div><span>Incidents rattachés</span><strong>{{ ficheSelectionnee.nbRattachements || 0 }}</strong></div>
+        <div><span>Incident d'origine</span><strong>{{ ficheSelectionnee.idIncidentOrigine || '—' }}</strong></div>
+        <div><span>Créée le</span><strong>{{ (ficheSelectionnee.dateCreation | date: 'dd/MM/yyyy HH:mm') || '—' }}</strong></div>
+        <div><span>Modifiée le</span><strong>{{ (ficheSelectionnee.dateMaj | date: 'dd/MM/yyyy HH:mm') || '—' }}</strong></div>
+      </div>
+      <div class="form-error" *ngIf="formError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ formError }}</div>
+    </div>
+    <footer class="dialog-footer">
+      <span class="required-note" *ngIf="!peutModifier(ficheSelectionnee)">Une fiche active ne peut être modifiée que par un responsable.</span>
+      <span *ngIf="peutModifier(ficheSelectionnee)"></span>
+      <div>
+        <button type="button" class="secondary-button" *ngIf="peutModifier(ficheSelectionnee)" (click)="ouvrirFormulaire(ficheSelectionnee)">
+          <i class="bi bi-pencil" aria-hidden="true"></i> Modifier
+        </button>
+        <button type="button" class="primary-button" *ngIf="estResponsable" [disabled]="saving" (click)="basculerActif(ficheSelectionnee)">
+          {{ ficheSelectionnee.actif === 'O' ? 'Désactiver' : 'Activer la fiche' }}
+        </button>
+        <button type="button" class="secondary-button" (click)="fermerDetail()">Fermer</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<!-- Création / modification -->
+<div class="dialog-layer modal-top" *ngIf="showForm" (click)="fermerFormulaire()">
+  <form class="incident-dialog" role="dialog" aria-modal="true" (ngSubmit)="enregistrer()" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">{{ ficheEnEdition ? ficheEnEdition.idConnaissance : 'Nouvelle fiche' }}</span>
+        <h4>{{ ficheEnEdition ? 'Modifier la fiche' : 'Nouvelle fiche de connaissance' }}</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermerFormulaire()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-error" *ngIf="formError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ formError }}</div>
+      <div class="form-grid">
+        <label class="field field-wide" *ngIf="!ficheEnEdition">
+          <span>Application <b>*</b></span>
+          <select name="idApplication" [(ngModel)]="form.idApplication">
+            <option value="" disabled>Choisir une application</option>
+            <option *ngFor="let application of applications" [value]="application.idApplication">{{ application.nom }}</option>
+          </select>
+        </label>
+        <label class="field field-wide">
+          <span>Titre <b>*</b></span>
+          <input name="titre" type="text" maxlength="200" [(ngModel)]="form.titre" />
+        </label>
+        <label class="field field-wide">
+          <span>Problème <b>*</b></span>
+          <textarea name="probleme" rows="3" maxlength="2000" [(ngModel)]="form.probleme" placeholder="Décrivez le problème tel que l'utilisateur le rencontre"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>Cause</span>
+          <textarea name="cause" rows="2" maxlength="2000" [(ngModel)]="form.cause"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>Solution <b>*</b></span>
+          <textarea name="solution" rows="4" maxlength="4000" [(ngModel)]="form.solution" placeholder="Étapes à suivre pour résoudre le problème"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>Mots-clés</span>
+          <input name="motsCles" type="text" maxlength="500" [(ngModel)]="form.motsCles" placeholder="séparés par des virgules" />
+        </label>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <span class="required-note"><b>*</b> Champs obligatoires<ng-container *ngIf="!ficheEnEdition && !estResponsable"> · la fiche sera visible après validation d'un responsable</ng-container></span>
+      <div>
+        <button type="button" class="secondary-button" (click)="fermerFormulaire()">Annuler</button>
+        <button type="submit" class="primary-button" [disabled]="saving">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </footer>
+  </form>
+</div>

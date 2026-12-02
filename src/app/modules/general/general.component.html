@@ -1,1 +1,22 @@
-<router-outlet></router-outlet>
+<div class="wrapper">
+  <ng-container *ngIf="!config?.hideMenuButton">
+    <div
+      [ngClass]="{ sidebar: true, 'hide-sidebar': config?.hideSideBar }"
+      data-color="blue"
+    >
+      <app-sidebar [config]="config"></app-sidebar>
+    </div>
+  </ng-container>
+
+  <div
+    [ngClass]="{
+      'main-panel': true,
+      'hide-sidebar': config?.hideSideBar || config?.hideMenuButton
+    }"
+    class="main-panel hide-sidebar"
+  >
+    <app-navbar [config]="config"></app-navbar>
+    <router-outlet></router-outlet>
+    <app-footer></app-footer>
+  </div>
+</div>

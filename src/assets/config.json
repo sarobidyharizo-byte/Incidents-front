@@ -1,5 +1,5 @@
 {
   "version": "1.2.0",
-  "hideSideBar": false,
-  "hideMenuButton": true
+  "hideSideBar": true,
+  "hideMenuButton": false
 }

@@ -1,0 +1,68 @@
+<div class="main-content">
+  <app-page-header
+    heading="Récurrences"
+    subtitle="Les problèmes qui reviennent : repérez-les pour agir sur leur cause"
+    searchLabel="Rechercher un groupe ou un incident"
+    [loading]="loading"
+    [searchQuery]="searchQuery"
+    (searchQueryChange)="filtrer($event)"
+    (refresh)="charger()"
+  ></app-page-header>
+
+  <div class="api-error" *ngIf="errorMessage">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</span>
+    <button type="button" (click)="charger()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer</button>
+  </div>
+
+  <nav class="onglets" aria-label="Vues des récurrences">
+    <button type="button" class="onglet" [class.actif]="onglet === 'groupes'" (click)="choisirOnglet('groupes')">Groupes récurrents ({{ groupes.length }})</button>
+    <button type="button" class="onglet" [class.actif]="onglet === 'lies'" (click)="choisirOnglet('lies')">Incidents liés ({{ incidentsLies.length }})</button>
+  </nav>
+
+  <!-- Groupes détectés automatiquement -->
+  <section *ngIf="onglet === 'groupes'">
+    <div class="sensibilite">
+      <span>Sensibilité :</span>
+      <button type="button" class="onglet petit" *ngFor="let s of sensibilites" [class.actif]="seuil === s.seuil" (click)="choisirSensibilite(s.seuil)">{{ s.libelle }}</button>
+    </div>
+
+    <p class="info" *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Analyse en cours...</p>
+    <p class="info" *ngIf="!loading && !groupesAffiches.length">Aucun groupe de problèmes récurrents pour cette sensibilité.</p>
+
+    <article class="groupe" *ngFor="let groupe of groupesAffiches">
+      <header class="groupe-tete" (click)="basculer(groupe)">
+        <div>
+          <strong>{{ groupe.objetReference }}</strong>
+          <span>{{ groupe.nombreIncidents }} incidents · ressemblance moyenne {{ groupe.similariteMoyenne }} %</span>
+        </div>
+        <i class="bi" [ngClass]="groupe.ouvert ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i>
+      </header>
+      <p class="groupe-description" *ngIf="groupe.descriptionReference">{{ groupe.descriptionReference }}</p>
+      <ul class="groupe-incidents" *ngIf="groupe.ouvert">
+        <li *ngFor="let incident of groupe.incidents">
+          <strong>{{ incident.numeroIncident }}</strong>
+          <span class="groupe-objet">{{ incident.objet }}</span>
+          <span class="groupe-app" *ngIf="incident.nomApplication">{{ incident.nomApplication }}</span>
+          <span class="groupe-score">{{ incident.similarite }} %</span>
+        </li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- Incidents déclarés comme récurrence -->
+  <section class="table-panel" *ngIf="onglet === 'lies'">
+    <app-data-table
+      [columns]="columns"
+      [rows]="incidentsLies"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      emptyMessage="Aucun incident lié à un incident précédent."
+    >
+      <div dtToolbar class="ops-caption">
+        <ng-container *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</ng-container>
+        <ng-container *ngIf="!loading">Incidents déclarés comme récurrence</ng-container>
+        <span>{{ incidentsLies.length }} incident(s)</span>
+      </div>
+    </app-data-table>
+  </section>
+</div>

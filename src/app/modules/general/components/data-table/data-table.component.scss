@@ -1,0 +1,274 @@
+:host {
+  --dt-blue: #103373;
+  --dt-blue-dark: #0c2a5e;
+  display: block;
+  min-width: 0;
+}
+
+.dt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+
+.dt-toolbar:empty { display: none; }
+
+.dt-card {
+  overflow: visible;
+  border: 1px solid #d8e2f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(28, 74, 130, .045);
+}
+
+
+.dt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+
+.dt-search {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #dce6f3;
+  border-radius: 7px;
+  background: #fff;
+  color: #6b86ad;
+  font-size: 13px;
+}
+
+.dt-search:focus-within {
+  border-color: #315b96;
+  box-shadow: 0 0 0 2px rgba(16, 51, 115, .12);
+}
+
+.dt-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--dt-blue);
+  font-size: 13px;
+}
+
+.dt-search input::placeholder { color: #8297b7; }
+
+/* ── Tableau ── */
+.dt-scroll {
+  margin: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #e2ebf7;
+  border-radius: 8px;
+}
+
+.dt-table {
+  width: 100%;
+  min-width: 650px;
+  margin: 0;
+  border-collapse: collapse;
+  color: #26364e;
+  font-size: 12px;
+}
+
+.dt-table thead th {
+  padding: 12px 14px;
+  border: 0;
+  background: var(--dt-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dt-table .dt-number-column {
+  width: 56px;
+  text-align: center;
+}
+
+.dt-table tbody td {
+  padding: 10px 14px;
+  border-top: 1px solid #e8edf5;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.dt-table tbody tr:nth-child(odd) td { background: #f7f9fd; }
+.dt-table tbody tr:hover td { background: #edf3fc; }
+
+.dt-table tbody tr.dt-empty td {
+  height: 48px;
+  background: #fff;
+  color: #7388a7;
+  text-align: center;
+}
+
+.dt-table .dt-center { text-align: center; }
+
+/* ── Badges ── */
+.dt-badge {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge-critical { color: #e34148; background: #ffe2e3; }
+.badge-high     { color: #df6b28; background: #ffeadf; }
+.badge-medium   { color: #b77c05; background: #fff3d4; }
+.badge-low      { color: #16815b; background: #ddf7ec; }
+.badge-new      { color: #d75b3d; background: #ffebe4; }
+.badge-progress { color: #244f87; background: #e1eafa; }
+.badge-done     { color: #087e58; background: #dcf7eb; }
+.badge-neutral  { color: #637a99; background: #edf1f6; }
+
+/* ── Boutons d'action ── */
+.dt-link {
+  padding: 3px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--dt-blue);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dt-link:hover { color: var(--dt-blue-dark); }
+
+.dt-icon-btn {
+  width: 34px;
+  height: 34px;
+  margin: 0 2px;
+  padding: 0;
+  border: 1px solid #c4d1e4;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--dt-blue);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.dt-icon-btn:hover {
+  border-color: var(--dt-blue);
+  background: var(--dt-blue);
+  color: #fff;
+}
+
+/* ── Pagination ── */
+.dt-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 16px 14px;
+}
+
+.dt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.dt-pager button {
+  min-width: 34px;
+  height: 38px;
+  padding: 4px 11px;
+  border: 1px solid #aebfda;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--dt-blue);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.dt-pager button:first-child,
+.dt-pager button:last-child {
+  width: 38px;
+  padding: 0;
+  border-color: #d5dfec;
+  border-radius: 50%;
+  background: #f7f9fc;
+  color: var(--dt-blue-mid, #315b96);
+}
+
+.dt-pager button .bi {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.dt-pager button:hover:not(:disabled):not(.active) {
+  border-color: var(--dt-blue);
+  background: var(--dt-blue);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.dt-pager button.active {
+  border-color: var(--dt-blue);
+  background: var(--dt-blue);
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(16, 51, 115, .2);
+}
+
+.dt-pager button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.dt-pager button:focus-visible {
+  outline: 3px solid rgba(49, 91, 150, .25);
+  outline-offset: 2px;
+}
+
+.dt-page-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #7186a4;
+  font-size: 12px;
+}
+
+.dt-page-size select {
+  width: 68px;
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #c4d1e4;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dt-blue);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .dt-tools  { padding: 12px 10px 0; }
+  .dt-scroll { margin: 12px 10px; }
+  .dt-footer { padding: 0 10px 12px; }
+}

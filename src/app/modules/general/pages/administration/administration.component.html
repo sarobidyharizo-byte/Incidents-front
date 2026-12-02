@@ -1,0 +1,181 @@
+<div class="main-content">
+  <app-page-header
+    heading="Administration"
+    subtitle="Profils des agents et responsables d'application"
+    searchLabel="Rechercher"
+    [loading]="loading"
+    [(searchQuery)]="searchQuery"
+    (refresh)="charger()"
+  ></app-page-header>
+
+  <div class="success-message" *ngIf="successMessage"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ successMessage }}</div>
+  <div class="api-error" *ngIf="errorMessage">
+    <span><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}</span>
+    <button type="button" (click)="charger()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Réessayer</button>
+  </div>
+
+  <div class="filter-actions">
+    <nav class="onglets" aria-label="Rubriques d'administration">
+      <button type="button" class="onglet" [class.actif]="onglet === 'profils'" (click)="choisirOnglet('profils')">Profils des agents ({{ profils.length }})</button>
+      <button type="button" class="onglet" [class.actif]="onglet === 'responsables'" (click)="choisirOnglet('responsables')">Responsables d'application ({{ responsables.length }})</button>
+    </nav>
+    <button type="button" class="create-btn" (click)="nouveau()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      {{ onglet === 'profils' ? 'Nouveau profil' : 'Nouvelle responsabilité' }}
+    </button>
+  </div>
+
+  <section class="table-panel" *ngIf="onglet === 'profils'">
+    <app-data-table
+      [columns]="colonnesProfils"
+      [rows]="profils"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      emptyMessage="Aucun profil d'agent."
+      (rowAction)="ouvrirProfil($event)"
+    >
+      <div dtToolbar class="ops-caption">
+        <ng-container *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</ng-container>
+        <ng-container *ngIf="!loading">Profils des agents</ng-container>
+        <span>{{ profils.length }} profil(s)</span>
+      </div>
+    </app-data-table>
+  </section>
+
+  <section class="table-panel" *ngIf="onglet === 'responsables'">
+    <app-data-table
+      [columns]="colonnesResponsables"
+      [rows]="responsables"
+      [showTools]="false"
+      [(query)]="searchQuery"
+      emptyMessage="Aucune responsabilité enregistrée."
+      (rowAction)="voirResponsable($event)"
+    >
+      <div dtToolbar class="ops-caption">
+        <ng-container *ngIf="loading"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Chargement...</ng-container>
+        <ng-container *ngIf="!loading">Responsables d'application</ng-container>
+        <span>{{ responsables.length }} responsabilité(s)</span>
+      </div>
+    </app-data-table>
+  </section>
+</div>
+
+<!-- Création / modification d'un profil -->
+<div class="dialog-layer modal-top" *ngIf="showProfilForm" (click)="fermerProfil()">
+  <form class="admin-dialog" role="dialog" aria-modal="true" (ngSubmit)="enregistrerProfil()" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">{{ profilEnEdition ? profilEnEdition.matricule : 'Nouveau profil' }}</span>
+        <h4>{{ profilEnEdition ? 'Modifier le profil' : 'Nouveau profil d\'agent' }}</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermerProfil()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-error" *ngIf="formError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ formError }}</div>
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Matricule <b>*</b></span>
+          <input name="matricule" type="text" maxlength="20" [(ngModel)]="profilForm.matricule" [disabled]="!!profilEnEdition" />
+        </label>
+        <label class="field field-wide">
+          <span>Profil <b>*</b></span>
+          <select name="profil" [(ngModel)]="profilForm.profil">
+            <option value="D">Déclarant : déclare ses incidents et suit leur résolution</option>
+            <option value="S">Agent support : traite les incidents qui lui sont affectés</option>
+            <option value="R">Responsable : affecte, supervise, clôture et gère la base de connaissances</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Droit de réouverture</span>
+          <select name="droitReouverture" [(ngModel)]="profilForm.droitReouverture">
+            <option value="N">Non</option>
+            <option value="O">Oui : peut rouvrir un incident clôturé</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>État</span>
+          <select name="actif" [(ngModel)]="profilForm.actif">
+            <option value="O">Actif</option>
+            <option value="N">Inactif : n'a plus accès à l'application</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <span class="required-note"><b>*</b> Champs obligatoires</span>
+      <div>
+        <button type="button" class="secondary-button" (click)="fermerProfil()">Annuler</button>
+        <button type="submit" class="primary-button" [disabled]="saving">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </footer>
+  </form>
+</div>
+
+<!-- Nouvelle responsabilité -->
+<div class="dialog-layer modal-top" *ngIf="showResponsableForm" (click)="fermerResponsable()">
+  <form class="admin-dialog" role="dialog" aria-modal="true" (ngSubmit)="enregistrerResponsable()" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">Responsables d'application</span>
+        <h4>Nouvelle responsabilité</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermerResponsable()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-error" *ngIf="formError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ formError }}</div>
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Application <b>*</b></span>
+          <select name="idApplication" [(ngModel)]="responsableForm.idApplication">
+            <option value="" disabled>Choisir une application</option>
+            <option *ngFor="let application of applications" [value]="application.idApplication">{{ application.nom }}</option>
+          </select>
+        </label>
+        <label class="field field-wide">
+          <span>Responsable <b>*</b></span>
+          <select name="matricule" [(ngModel)]="responsableForm.matricule">
+            <option value="" disabled>Choisir un responsable</option>
+            <option *ngFor="let agent of agentsResponsables" [value]="agent.matricule">{{ agent.matricule }}</option>
+          </select>
+        </label>
+        <p class="aide field-wide" *ngIf="!agentsResponsables.length">Aucun agent n'a le profil « Responsable » : créez-en un dans l'onglet « Profils des agents ».</p>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <span class="required-note"><b>*</b> Champs obligatoires</span>
+      <div>
+        <button type="button" class="secondary-button" (click)="fermerResponsable()">Annuler</button>
+        <button type="submit" class="primary-button" [disabled]="saving">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
+      </div>
+    </footer>
+  </form>
+</div>
+
+<!-- Détail d'une responsabilité -->
+<div class="dialog-layer" *ngIf="responsableSelectionne" (click)="fermerDetailResponsable()">
+  <section class="admin-dialog" role="dialog" aria-modal="true" aria-label="Détail de la responsabilité" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <span class="dialog-kicker">Responsabilité</span>
+        <h4>{{ responsableSelectionne.application?.nom }}</h4>
+      </div>
+      <button type="button" class="icon-close" aria-label="Fermer" (click)="fermerDetailResponsable()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="dialog-body">
+      <div class="detail-grid">
+        <div><span>Responsable</span><strong>{{ responsableSelectionne.matricule }}</strong></div>
+        <div><span>État</span><strong>{{ responsableSelectionne.etatLibelle }}</strong></div>
+        <div><span>Début</span><strong>{{ (responsableSelectionne.dateDebut | date: 'dd/MM/yyyy') || '—' }}</strong></div>
+        <div><span>Fin</span><strong>{{ (responsableSelectionne.dateFin | date: 'dd/MM/yyyy') || '—' }}</strong></div>
+      </div>
+      <div class="form-error" *ngIf="formError"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ formError }}</div>
+    </div>
+    <footer class="dialog-footer">
+      <span></span>
+      <div>
+        <button type="button" class="primary-button" *ngIf="!responsableSelectionne.dateFin" [disabled]="saving" (click)="terminerResponsable(responsableSelectionne)">Mettre fin à la responsabilité</button>
+        <button type="button" class="secondary-button" (click)="fermerDetailResponsable()">Fermer</button>
+      </div>
+    </footer>
+  </section>
+</div>
