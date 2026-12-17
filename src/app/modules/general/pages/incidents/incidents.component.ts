@@ -15,6 +15,7 @@ export class IncidentsComponent implements OnInit {
   incidents: any[] = [];
   recurrentIncidents: any[] = [];
   applications: any[] = [];
+  applicationsForSection: any[] = [];
   modules: any[] = [];
   sections: any[] = [];
   priorities: any[] = [];
@@ -214,7 +215,7 @@ loadIncidents(): void {
   }
 
 onApplicationSearchChange(): void {
-  const app = this.applications.find(a => a.nom === this.form.applicationSearch);
+  const app = this.applicationsForSection.find(a => a.nom === this.form.applicationSearch);
   const newId = app ? app.idApplication : '';
 
   if (newId === this.form.idApplication) {
@@ -225,6 +226,41 @@ onApplicationSearchChange(): void {
   this.form.moduleSearch = '';    
   this.onApplicationChange(newId); 
 }
+
+  onSectionSearchChange(): void {
+    const section = this.sections.find((item) =>
+      (item.libelle_section || item.nom_section) === this.form.sectionSearch
+    );
+    const newId = section ? section.idSection : '';
+    if (newId === this.form.idSection) {
+      return;
+    }
+
+    this.form.idSection = newId;
+    this.form.applicationSearch = '';
+    this.form.idApplication = '';
+    this.form.moduleSearch = '';
+    this.form.idModule = '';
+    this.modules = [];
+    this.applicationsForSection = section
+      ? this.applications.filter((application) => this.applicationBelongsToSection(application, section))
+      : [];
+  }
+
+  private applicationBelongsToSection(application: any, section: any): boolean {
+    const sectionId = String(section.idSection);
+    const applicationId = String(application.idApplication);
+    const sectionApplications = section.applications || section.application || section.idApplications || section.idApplication || [];
+    const applicationSections = application.sections || application.section || application.idSections || application.idSection || application.sectionId || [];
+    const applicationIds = (Array.isArray(sectionApplications) ? sectionApplications : [sectionApplications])
+      .map((item: any) => String(item && typeof item === 'object' ? item.idApplication : item));
+    const sectionIds = (Array.isArray(applicationSections) ? applicationSections : [applicationSections])
+      .map((item: any) => String(item && typeof item === 'object' ? item.idSection : item));
+
+    return applicationIds.includes(applicationId) ||
+      sectionIds.includes(sectionId) ||
+      String(application.idSection || application.sectionId || application.id_section || '') === sectionId;
+  }
 
   onApplicationChange(idApplication: string): void {
     this.form.idModule = '';
@@ -267,7 +303,7 @@ onApplicationSearchChange(): void {
 
     // --- LOGIQUE DE RÉSOLUTION DES RECHERCHES VERS LES IDS ---
     // On cherche les correspondances exactes basées sur le texte saisi
-    const app = this.applications.find(a => a.nom === this.form.applicationSearch);
+    const app = this.applicationsForSection.find(a => a.nom === this.form.applicationSearch);
     this.form.idApplication = app ? app.idApplication : '';
 
     const mod = this.modules.find(m => m.libelle === this.form.moduleSearch);
@@ -329,7 +365,7 @@ onApplicationSearchChange(): void {
       const section = this.sections.find((item) =>
         (item.libelle_section || item.nom_section) === this.form.sectionSearch
       );
-      const application = this.applications.find((item) => item.nom === this.form.applicationSearch);
+      const application = this.applicationsForSection.find((item) => item.nom === this.form.applicationSearch);
       const module = this.form.moduleSearch
         ? this.modules.find((item) => item.libelle === this.form.moduleSearch)
         : null;

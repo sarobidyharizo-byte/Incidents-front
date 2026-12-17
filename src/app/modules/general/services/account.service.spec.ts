@@ -25,16 +25,16 @@ describe('AccountService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('uses the selected demo account when session storage has a different matricule', () => {
+  it('ignores the selected demo account when simple login is disabled', () => {
     localStorage.setItem('demo_matricule', 'R001');
     sessionStorage.setItem('matricule_simple', 'S001');
 
-    expect(service.getMatricule()).toBe('R001');
+    expect(service.getMatricule()).toBeNull();
   });
 
-  it('uses the session demo matricule when no selected account is stored', () => {
+  it('ignores the session demo matricule when simple login is disabled', () => {
     sessionStorage.setItem('matricule_simple', 'S001');
 
-    expect(service.getMatricule()).toBe('S001');
+    expect(service.getMatricule()).toBeNull();
   });
 });

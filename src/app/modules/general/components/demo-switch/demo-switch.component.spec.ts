@@ -19,21 +19,21 @@ describe('DemoSwitchComponent', () => {
     localStorage.clear();
   });
 
-  it('selects the configured default account instead of the first option', () => {
+  it('hides the demo account switch when simple login is disabled', () => {
     fixture = TestBed.createComponent(DemoSwitchComponent);
     fixture.detectChanges();
 
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-    expect(select.value).toBe('S001');
+    const demoSwitch: HTMLElement | null = fixture.nativeElement.querySelector('.demo-switch');
+    expect(demoSwitch).toBeNull();
   });
 
-  it('selects the account saved for the demo session', () => {
+  it('does not use a saved demo account when simple login is disabled', () => {
     localStorage.setItem('demo_matricule', 'R001');
 
     fixture = TestBed.createComponent(DemoSwitchComponent);
     fixture.detectChanges();
 
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-    expect(select.value).toBe('R001');
+    const demoSwitch: HTMLElement | null = fixture.nativeElement.querySelector('.demo-switch');
+    expect(demoSwitch).toBeNull();
   });
 });

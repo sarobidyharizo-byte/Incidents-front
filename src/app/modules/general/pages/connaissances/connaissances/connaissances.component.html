@@ -4,7 +4,8 @@
     subtitle="Solutions connues, réutilisables pour résoudre plus vite les incidents"
     searchLabel="Rechercher une fiche"
     [loading]="loading"
-    [(searchQuery)]="searchQuery"
+    [searchQuery]="searchQuery"
+    (searchQueryChange)="changerRecherche($event)"
     (refresh)="charger()"
   ></app-page-header>
 
@@ -26,11 +27,11 @@
   </div>
 
   <section class="table-panel">
+    <!-- La recherche est faite par le composant (tous les champs de la fiche) : le tableau reçoit déjà la liste filtrée. -->
     <app-data-table
       [columns]="columns"
       [rows]="lignes"
       [showTools]="false"
-      [(query)]="searchQuery"
       emptyMessage="Aucune fiche de connaissance."
       (rowAction)="voir($event)"
     >
@@ -99,10 +100,18 @@
       <div class="form-grid">
         <label class="field field-wide" *ngIf="!ficheEnEdition">
           <span>Application <b>*</b></span>
-          <select name="idApplication" [(ngModel)]="form.idApplication">
-            <option value="" disabled>Choisir une application</option>
-            <option *ngFor="let application of applications" [value]="application.idApplication">{{ application.nom }}</option>
-          </select>
+          <input
+            name="applicationSearch"
+            type="text"
+            list="knowledge-application-list"
+            required
+            [(ngModel)]="form.applicationSearch"
+            (ngModelChange)="onApplicationSearchChange()"
+            placeholder="Rechercher une application..."
+          />
+          <datalist id="knowledge-application-list">
+            <option *ngFor="let application of applications" [value]="application.nom">{{ application.nom }}</option>
+          </datalist>
         </label>
         <label class="field field-wide">
           <span>Titre <b>*</b></span>
@@ -122,8 +131,13 @@
         </label>
         <label class="field field-wide">
           <span>Mots-clés</span>
-          <input name="motsCles" type="text" maxlength="500" [(ngModel)]="form.motsCles" placeholder="séparés par des virgules" />
+          <input name="motsCles" type="text" maxlength="500" [(ngModel)]="form.motsCles" placeholder="séparés par des virgules ; laissez vide pour qu'ils soient détectés automatiquement" />
         </label>
+        <div class="field field-wide">
+          <button type="button" class="secondary-button" [disabled]="suggesting" (click)="suggererMotsCles()">
+            <i class="bi bi-magic" aria-hidden="true"></i> {{ suggesting ? 'Analyse en cours...' : 'Suggérer des mots-clés' }}
+          </button>
+        </div>
       </div>
     </div>
     <footer class="dialog-footer">

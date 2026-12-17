@@ -7,9 +7,12 @@
     transition: transform .5s ease !important;
 }
 .notif-badge {
+  position: absolute;
+  top: -8px;
+  left: 16px;
   display: inline-block;
   min-width: 20px;
-  margin-left: 8px;
+  margin: 0;
   padding: 0 6px;
   border-radius: 10px;
   background: #d92d20;
@@ -18,6 +21,25 @@
   font-weight: 700;
   line-height: 20px;
   text-align: center;
+}
+
+.notification-icon {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+}
+
+.notification-link {
+  display: flex !important;
+  align-items: center;
+}
+
+.notification-link p {
+  margin: 0;
+  white-space: nowrap;
 }
 
 .sidebar-wrapper {

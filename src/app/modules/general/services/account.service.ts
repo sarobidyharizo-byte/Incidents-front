@@ -47,7 +47,7 @@ export class AccountService {
     return null;
   }
   getMatricule() {
-    if (!environment.production) {
+    if (!environment.production && environment.LOGIN_SIMPLE) {
       const compteDemo = localStorage.getItem('demo_matricule');
       if (compteDemo) {
         return compteDemo;

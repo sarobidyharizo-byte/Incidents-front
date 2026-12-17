@@ -3,9 +3,9 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription, of, timer } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { AccountService } from './account.service';
+import { environment } from 'src/environments/environment';
 
-const API_BASE = 'http://localhost:8085';
-const API = `${API_BASE}/api/notifications`;
+const API = `${environment.INCIDENT_API}/notifications`;
 
 export interface NotificationDto {
   idNotification: string;

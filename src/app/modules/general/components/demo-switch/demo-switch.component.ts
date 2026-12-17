@@ -87,7 +87,7 @@ import { environment } from 'src/environments/environment';
   ],
 })
 export class DemoSwitchComponent {
-  afficher = !environment.production;
+  afficher = !environment.production && environment.LOGIN_SIMPLE;
 
   // ADAPTER : matricules de votre jeu de données (voir seed-demo.js) et page d'accueil de chaque profil
   comptes = [

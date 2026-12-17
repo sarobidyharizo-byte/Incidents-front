@@ -11,7 +11,7 @@ export class ConnaissanceService {
 
   constructor(private http: HttpClient) {}
 
- lister(): Observable<any[]> {
+  lister(): Observable<any[]> {
     return this.http.get<any[]>(this.apiUrl);
   }
 
@@ -19,7 +19,15 @@ export class ConnaissanceService {
     return this.http.post<any>(this.apiUrl, fiche, { params: { idApplication } });
   }
 
- modifier(idConnaissance: string, fiche: any): Observable<any> {
+  modifier(idConnaissance: string, fiche: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/${encodeURIComponent(idConnaissance)}`, fiche);
+  }
+
+  suggererMotsCles(contenu: { titre?: string; probleme?: string; cause?: string; solution?: string }): Observable<string[]> {
+    return this.http.post<string[]>(`${this.apiUrl}/suggerer-mots-cles`, contenu);
+  }
+
+   rechercher(terme: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/recherche`, { params: { terme } });
   }
 }

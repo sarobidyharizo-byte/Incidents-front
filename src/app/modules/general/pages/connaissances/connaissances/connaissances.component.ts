@@ -22,6 +22,7 @@ export class ConnaissancesComponent implements OnInit {
 
   loading = false;
   saving = false;
+  suggesting = false;
   errorMessage = '';
   successMessage = '';
 
@@ -92,20 +93,53 @@ export class ConnaissancesComponent implements OnInit {
     this.appliquerOnglet();
   }
 
-  /** Recalcule la liste affichée (propriété stockée, pas un getter : évite les erreurs de détection de changement). */
-  private appliquerOnglet(): void {
-    this.nbActives = this.fiches.filter((f) => f.actif === 'O').length;
-    this.nbAttente = this.fiches.length - this.nbActives;
-    if (this.onglet === 'actives') {
-      this.lignes = this.fiches.filter((f) => f.actif === 'O');
-    } else if (this.onglet === 'attente') {
-      this.lignes = this.fiches.filter((f) => f.actif !== 'O');
-    } else {
-      this.lignes = this.fiches;
-    }
+  changerRecherche(valeur: string): void {
+    this.searchQuery = valeur || '';
+    this.appliquerOnglet();
   }
 
-  // ---------------------------------------------------------------- détail
+ private appliquerOnglet(): void {
+    this.nbActives = this.fiches.filter((f) => f.actif === 'O').length;
+    this.nbAttente = this.fiches.length - this.nbActives;
+
+    let base = this.fiches;
+    if (this.onglet === 'actives') {
+      base = this.fiches.filter((f) => f.actif === 'O');
+    } else if (this.onglet === 'attente') {
+      base = this.fiches.filter((f) => f.actif !== 'O');
+    }
+    this.lignes = this.filtrerParRecherche(base);
+  }
+  
+  private filtrerParRecherche(fiches: any[]): any[] {
+    const mots = this.normaliser(this.searchQuery)
+      .split(/\s+/)
+      .filter((mot) => mot.length > 0);
+    if (mots.length === 0) {
+      return fiches;
+    }
+    return fiches.filter((fiche) => {
+      const texte = this.normaliser(
+        [
+          fiche.idConnaissance,
+          fiche.titre,
+          fiche.application?.nom,
+          fiche.probleme,
+          fiche.cause,
+          fiche.solution,
+          fiche.motsCles,
+        ].join(' ')
+      );
+      return mots.every((mot) => texte.includes(mot));
+    });
+  }
+
+   private normaliser(texte: string): string {
+    return (texte || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
 
   voir(fiche: any): void {
     this.ficheSelectionnee = fiche;
@@ -118,12 +152,10 @@ export class ConnaissancesComponent implements OnInit {
     this.ficheSelectionnee = null;
   }
 
-  /** Un agent support ne modifie que les fiches pas encore validées ; un responsable, toutes. */
   peutModifier(fiche: any): boolean {
     return this.estResponsable || (fiche && fiche.actif !== 'O');
   }
 
-  /** Active ou désactive une fiche (responsable). */
   basculerActif(fiche: any): void {
     if (!this.estResponsable || !fiche) {
       return;
@@ -157,8 +189,6 @@ export class ConnaissancesComponent implements OnInit {
       );
   }
 
-  // ---------------------------------------------------------------- formulaire
-
   ouvrirFormulaire(fiche?: any): void {
     this.formError = '';
     this.successMessage = '';
@@ -166,6 +196,7 @@ export class ConnaissancesComponent implements OnInit {
     this.form = fiche
       ? {
           idApplication: fiche.application ? fiche.application.idApplication : '',
+          applicationSearch: fiche.application ? fiche.application.nom : '',
           titre: fiche.titre || '',
           probleme: fiche.probleme || '',
           cause: fiche.cause || '',
@@ -177,9 +208,61 @@ export class ConnaissancesComponent implements OnInit {
     this.showForm = true;
   }
 
+  onApplicationSearchChange(): void {
+    const application = this.applications.find((item) => item.nom === this.form.applicationSearch);
+    this.form.idApplication = application ? application.idApplication : '';
+  }
+
   fermerFormulaire(): void {
     this.showForm = false;
     this.ficheEnEdition = null;
+  }
+
+   suggererMotsCles(): void {
+    if (!this.form.titre.trim() && !this.form.probleme.trim()) {
+      this.formError = 'Renseignez au moins le titre ou le problème pour obtenir des suggestions.';
+      return;
+    }
+    this.formError = '';
+    this.suggesting = true;
+    this.connaissanceService
+      .suggererMotsCles({
+        titre: this.form.titre,
+        probleme: this.form.probleme,
+        cause: this.form.cause,
+        solution: this.form.solution,
+      })
+      .subscribe(
+        (mots) => {
+          this.suggesting = false;
+          this.form.motsCles = this.fusionnerMotsCles(this.form.motsCles, mots || []);
+        },
+        (error) => {
+          this.suggesting = false;
+          this.formError = this.incidentService.getErrorMessage(error, 'Suggestion de mots-clés impossible');
+        }
+      );
+  }
+
+ private fusionnerMotsCles(saisis: string, suggeres: string[]): string {
+    const resultat = (saisis || '')
+      .split(',')
+      .map((mot) => mot.trim())
+      .filter((mot) => mot.length > 0);
+    const connus = new Set(resultat.map((mot) => this.normaliser(mot)));
+
+    for (const mot of suggeres) {
+      const cle = this.normaliser(mot);
+      if (!cle || connus.has(cle)) {
+        continue;
+      }
+      if ((resultat.join(', ') + ', ' + mot).length > 500) {
+        break;
+      }
+      connus.add(cle);
+      resultat.push(mot);
+    }
+    return resultat.join(', ');
   }
 
   enregistrer(): void {
@@ -239,6 +322,6 @@ export class ConnaissancesComponent implements OnInit {
   }
 
   private formulaireVide() {
-    return { idApplication: '', titre: '', probleme: '', cause: '', solution: '', motsCles: '' };
+    return { idApplication: '', applicationSearch: '', titre: '', probleme: '', cause: '', solution: '', motsCles: '' };
   }
 }

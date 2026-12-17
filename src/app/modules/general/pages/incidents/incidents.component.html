@@ -121,7 +121,15 @@
         <div class="form-grid" *ngIf="currentStep === 2">
           <label class="field" [class.invalid]="stepErrors.sectionSearch">
             <span>Section <b>*</b></span>
-            <input name="sectionSearch" type="text" list="section-list" required [(ngModel)]="form.sectionSearch" placeholder="Rechercher une section..." />
+            <input
+              name="sectionSearch"
+              type="text"
+              list="section-list"
+              required
+              [ngModel]="form.sectionSearch"
+              (ngModelChange)="form.sectionSearch = $event; onSectionSearchChange()"
+              placeholder="Rechercher une section..."
+            />
             <datalist id="section-list">
               <option *ngFor="let section of sections" [value]="section.libelle_section || section.nom_section">{{ section.libelle_section || section.nom_section }}</option>
             </datalist>
@@ -136,11 +144,13 @@
               required
               [ngModel]="form.applicationSearch"
               (ngModelChange)="form.applicationSearch = $event; onApplicationSearchChange()"
+              [disabled]="!form.idSection"
               placeholder="Rechercher une application..."
             />
             <datalist id="app-list">
-              <option *ngFor="let application of applications" [value]="application.nom">{{ application.nom }}</option>
+              <option *ngFor="let application of applicationsForSection" [value]="application.nom">{{ application.nom }}</option>
             </datalist>
+            <small class="field-error" *ngIf="form.idSection && applicationsForSection.length === 0">Aucune application disponible pour cette section.</small>
             <small class="field-error" *ngIf="stepErrors.applicationSearch">{{ stepErrors.applicationSearch }}</small>
           </label>
           <label class="field" [class.invalid]="stepErrors.moduleSearch">
